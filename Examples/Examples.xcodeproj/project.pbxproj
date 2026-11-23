@@ -31,6 +31,8 @@
 		08A1B2C2222E45D600C7068D /* SceneDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = 08A1B2C1222E45D600C7068D /* SceneDelegate.m */; };
 		08A1B2C4222E45D600C7068D /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08A1B2C3222E45D600C7068D /* SceneDelegate.swift */; };
 		147BC66E9317C43C504F5012 /* RenderMigrationViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0983BAE6733ED83DA7961580 /* RenderMigrationViewController.swift */; };
+		F17A0C082C90000100A11F01 /* ConnectedAccountsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F17A0C072C90000100A11F01 /* ConnectedAccountsViewController.swift */; };
+		F17A0C0A2C90000100A11F01 /* MockMerchantBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = F17A0C092C90000100A11F01 /* MockMerchantBackend.swift */; };
 		29F9548912B7BADCC2485549 /* PromoTableViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9588E85A9E42E6BAA6E6713C /* PromoTableViewController.swift */; };
 		46281B108FE699EF409CF545 /* Pods_Examples.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FE33D4310D7CEBE4F3547984 /* Pods_Examples.framework */; };
 		5486FDC770E96A56F67DF51C /* RenderMigrationViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 150400106210245F1D9797AF /* RenderMigrationViewController.m */; };
@@ -84,6 +86,8 @@
 		08A1B2C1222E45D600C7068D /* SceneDelegate.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SceneDelegate.m; sourceTree = "<group>"; };
 		08A1B2C3222E45D600C7068D /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		0983BAE6733ED83DA7961580 /* RenderMigrationViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RenderMigrationViewController.swift; sourceTree = "<group>"; };
+		F17A0C072C90000100A11F01 /* ConnectedAccountsViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ConnectedAccountsViewController.swift; sourceTree = "<group>"; };
+		F17A0C092C90000100A11F01 /* MockMerchantBackend.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MockMerchantBackend.swift; sourceTree = "<group>"; };
 		150400106210245F1D9797AF /* RenderMigrationViewController.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = RenderMigrationViewController.m; sourceTree = "<group>"; };
 		F17A0C012C90000100A11F01 /* ConnectedAccountsViewController.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = ConnectedAccountsViewController.h; sourceTree = "<group>"; };
 		F17A0C022C90000100A11F01 /* ConnectedAccountsViewController.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = ConnectedAccountsViewController.m; sourceTree = "<group>"; };
@@ -218,6 +222,8 @@
 				0854F69E2251EB9A008807A6 /* Info.plist */,
 				ECB413B6092266C7488CA61A /* PromoFlagSimulator.swift */,
 				0983BAE6733ED83DA7961580 /* RenderMigrationViewController.swift */,
+				F17A0C072C90000100A11F01 /* ConnectedAccountsViewController.swift */,
+				F17A0C092C90000100A11F01 /* MockMerchantBackend.swift */,
 				9588E85A9E42E6BAA6E6713C /* PromoTableViewController.swift */,
 			);
 			path = ExamplesSwift;
@@ -506,6 +512,8 @@
 				08A1B2C4222E45D600C7068D /* SceneDelegate.swift in Sources */,
 				CEB1E4D04CE013ED4CBFDBE2 /* PromoFlagSimulator.swift in Sources */,
 				147BC66E9317C43C504F5012 /* RenderMigrationViewController.swift in Sources */,
+				F17A0C082C90000100A11F01 /* ConnectedAccountsViewController.swift in Sources */,
+				F17A0C0A2C90000100A11F01 /* MockMerchantBackend.swift in Sources */,
 				29F9548912B7BADCC2485549 /* PromoTableViewController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
