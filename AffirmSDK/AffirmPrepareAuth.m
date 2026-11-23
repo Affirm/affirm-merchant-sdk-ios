@@ -6,6 +6,8 @@
 //
 
 #import "AffirmPrepareAuth.h"
+#import "AffirmConfiguration.h"
+#import "AffirmLogger.h"
 #import <CommonCrypto/CommonDigest.h>
 #import <Security/Security.h>
 
@@ -52,6 +54,10 @@ static NSString *AffirmBase64URLEncode(NSData *data)
 
 + (AffirmPrepareAuthResult *)prepareAuth
 {
+    if ([AffirmConfiguration sharedInstance].publicKey.length == 0) {
+        [[AffirmLogger sharedInstance] logEvent:@"Connected Accounts prepareAuth called before AffirmConfiguration was configured"];
+        return [[AffirmPrepareAuthResult alloc] initWithStatus:AffirmPrepareAuthStatusUnavailable codeChallenge:nil];
+    }
     @synchronized (self) {
         if (AffirmStoredCodeVerifier && AffirmStoredCodeChallenge) {
             return [[AffirmPrepareAuthResult alloc] initWithStatus:AffirmPrepareAuthStatusPending

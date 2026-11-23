@@ -9,6 +9,7 @@
 #import "../AffirmSDK/AffirmCheckout.h"
 #import "../AffirmSDK/AffirmItem.h"
 #import "../AffirmSDK/AffirmPrepareAuth.h"
+#import "../AffirmSDK/AffirmConfiguration.h"
 
 static NSString *const RedirectURL = @"https://sandbox.affirm.com/products/checkout?checkout_ari=TEST";
 
@@ -52,6 +53,7 @@ static NSString *const RedirectURL = @"https://sandbox.affirm.com/products/check
 {
     self.continueAfterFailure = NO;
     self.delegate = [SessionCodeTestDelegate new];
+    [[AffirmConfiguration sharedInstance] configureWithPublicKey:@"Y8CQXFF044903JC0" environment:AffirmEnvironmentSandbox];
     [AffirmPrepareAuth consumeStoredCodeVerifier];
 }
 

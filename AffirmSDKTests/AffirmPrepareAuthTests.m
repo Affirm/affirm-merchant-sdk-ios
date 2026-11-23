@@ -6,6 +6,7 @@
 #import <XCTest/XCTest.h>
 #import <CommonCrypto/CommonDigest.h>
 #import "../AffirmSDK/AffirmPrepareAuth.h"
+#import "../AffirmSDK/AffirmConfiguration.h"
 
 @interface AffirmPrepareAuth (Testing)
 + (nullable NSString *)consumeStoredCodeVerifier;
@@ -21,6 +22,7 @@
 - (void)setUp
 {
     self.continueAfterFailure = NO;
+    [[AffirmConfiguration sharedInstance] configureWithPublicKey:@"Y8CQXFF044903JC0" environment:AffirmEnvironmentSandbox];
     [AffirmPrepareAuth setRandomBytesHandler:nil];
     [AffirmPrepareAuth consumeStoredCodeVerifier];
 }
@@ -114,6 +116,19 @@
 
     [AffirmPrepareAuth setRandomBytesHandler:nil];
     XCTAssertEqual([self prepareAuth].status, AffirmPrepareAuthStatusPending, @"a later call should still work");
+}
+
+- (void)testReturnsUnavailableBeforeTheSDKIsConfigured
+{
+    AffirmConfiguration *configuration = [AffirmConfiguration sharedInstance];
+    NSString *publicKey = configuration.publicKey;
+    [configuration setValue:nil forKey:@"publicKey"];
+    AffirmPrepareAuthResult *result = [self prepareAuth];
+    [configuration setValue:publicKey forKey:@"publicKey"];
+
+    XCTAssertEqual(result.status, AffirmPrepareAuthStatusUnavailable);
+    XCTAssertNil(result.codeChallenge);
+    XCTAssertNil([AffirmPrepareAuth consumeStoredCodeVerifier], @"an unconfigured call should store nothing");
 }
 
 - (void)testConcurrentCallsShareOneChallenge
