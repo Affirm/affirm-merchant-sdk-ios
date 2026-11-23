@@ -4,7 +4,9 @@ All notable changes to the SDK will be documented in this file.
 ## Unreleased
 - Add `AffirmCheckout.accountLinkingId` to send `account_linking_id` for Connected Accounts
 - Add `AffirmPrepareAuth` to make the PKCE code challenge for a Connected Accounts accelerated checkout
-- Add `AffirmCheckoutViewController.sessionCode` to start a Connected Accounts accelerated checkout; without a session code or a code verifier, checkout proceeds as usual
+- Add `AffirmCheckoutViewController.sessionCode` to start a Connected Accounts accelerated checkout; without a session code (nil or empty) or a code verifier, checkout proceeds as usual
+- `AffirmPrepareAuth` returns unavailable before `AffirmConfiguration` is configured
+- Report Connected Accounts prepareAuth results and whether the checkout URL carried the session code to Affirm's tracker
 - Raise the minimum iOS version to 15.0
 - `configureWithAmount:…` can render the promo as HTML when Affirm turns it on, with the native font, size and color, and falls back to native text if the HTML fails or is not ready within 5 seconds
 - Add `AffirmConfiguration.useLegacyNativeRendering` to keep native text
