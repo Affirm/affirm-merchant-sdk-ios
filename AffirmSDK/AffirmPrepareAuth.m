@@ -14,10 +14,12 @@
 static const size_t AffirmCodeVerifierByteCount = 32;
 
 typedef BOOL (^AffirmRandomBytesHandler)(size_t count, uint8_t *bytes);
+typedef void (^AffirmTrackingHandler)(NSString *name, NSDictionary *parameters);
 
 static NSString *AffirmStoredCodeVerifier;
 static NSString *AffirmStoredCodeChallenge;
 static AffirmRandomBytesHandler AffirmRandomBytes;
+static AffirmTrackingHandler AffirmTracking;
 
 static NSString *AffirmBase64URLEncode(NSData *data)
 {
@@ -44,7 +46,15 @@ static NSString *AffirmBase64URLEncode(NSData *data)
 
 + (void)prepareAuthWithCompletion:(void (^)(AffirmPrepareAuthResult *result))completion
 {
-    AffirmPrepareAuthResult *result = [self prepareAuth];
+    AffirmPrepareAuthResult *result;
+    if ([AffirmConfiguration sharedInstance].publicKey.length == 0) {
+        [[AffirmLogger sharedInstance] logEvent:@"Connected Accounts prepareAuth called before AffirmConfiguration was configured"];
+        result = [[AffirmPrepareAuthResult alloc] initWithStatus:AffirmPrepareAuthStatusUnavailable codeChallenge:nil];
+    } else {
+        result = [self prepareAuth];
+        [self trackEvent:@"Connected accounts prepare auth"
+              parameters:@{@"status": result.status == AffirmPrepareAuthStatusPending ? @"pending" : @"unavailable"}];
+    }
     if (completion) {
         dispatch_async(dispatch_get_main_queue(), ^{
             completion(result);
@@ -54,10 +64,6 @@ static NSString *AffirmBase64URLEncode(NSData *data)
 
 + (AffirmPrepareAuthResult *)prepareAuth
 {
-    if ([AffirmConfiguration sharedInstance].publicKey.length == 0) {
-        [[AffirmLogger sharedInstance] logEvent:@"Connected Accounts prepareAuth called before AffirmConfiguration was configured"];
-        return [[AffirmPrepareAuthResult alloc] initWithStatus:AffirmPrepareAuthStatusUnavailable codeChallenge:nil];
-    }
     @synchronized (self) {
         if (AffirmStoredCodeVerifier && AffirmStoredCodeChallenge) {
             return [[AffirmPrepareAuthResult alloc] initWithStatus:AffirmPrepareAuthStatusPending
@@ -102,6 +108,28 @@ static NSString *AffirmBase64URLEncode(NSData *data)
 {
     @synchronized (self) {
         AffirmRandomBytes = [handler copy];
+    }
+}
+
+// Internal. Connected Accounts events go through here so tests can record them without a network.
++ (void)trackEvent:(NSString *)name parameters:(NSDictionary *)parameters
+{
+    AffirmTrackingHandler handler;
+    @synchronized (self) {
+        handler = AffirmTracking;
+    }
+    if (handler) {
+        handler(name, parameters);
+    } else {
+        [[AffirmLogger sharedInstance] trackEvent:name parameters:parameters];
+    }
+}
+
+// Internal, for tests: receives tracked events instead of AffirmLogger. Nil restores AffirmLogger.
++ (void)setTrackingHandler:(nullable AffirmTrackingHandler)handler
+{
+    @synchronized (self) {
+        AffirmTracking = [handler copy];
     }
 }
 
