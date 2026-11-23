@@ -128,6 +128,14 @@ static NSString *const RedirectURL = @"https://sandbox.affirm.com/products/check
     XCTAssertNotNil([AffirmPrepareAuth consumeStoredCodeVerifier], @"a checkout without a session code should not use up the verifier");
 }
 
+- (void)testTreatsAnEmptySessionCodeAsNoSessionCode
+{
+    [self prepareAuth];
+    NSURL *redirect = [NSURL URLWithString:RedirectURL];
+    XCTAssertEqualObjects([AffirmCheckoutViewController redirectURL:redirect addingSessionCode:@""], redirect);
+    XCTAssertNotNil([AffirmPrepareAuth consumeStoredCodeVerifier], @"an empty session code should not use up the verifier");
+}
+
 - (void)testEncodesTheSessionCodeSoItCannotBreakTheURL
 {
     [self prepareAuth];

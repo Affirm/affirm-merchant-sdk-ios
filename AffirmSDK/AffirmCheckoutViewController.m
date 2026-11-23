@@ -193,7 +193,7 @@ NS_SWIFT_NAME(init(delegate:checkout:creditCard:getReasonCodes:)) NS_DESIGNATED_
 
 + (NSURL *)redirectURL:(NSURL *)redirectURL addingSessionCode:(nullable NSString *)sessionCode
 {
-    if (sessionCode == nil) {
+    if (sessionCode.length == 0) {
         return redirectURL;
     }
     NSString *codeVerifier = [AffirmPrepareAuth consumeStoredCodeVerifier];

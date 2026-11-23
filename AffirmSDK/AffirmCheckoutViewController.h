@@ -49,8 +49,8 @@ NS_ASSUME_NONNULL_BEGIN
 /**
  The Connected Accounts session code from your server, for an accelerated checkout. Set it before presenting
  the view controller. The checkout adds it, with the code verifier kept from the latest
- +[AffirmPrepareAuth prepareAuthWithCompletion:] call, to the checkout URL. Without a session code or a
- code verifier, the checkout proceeds as a standard checkout.
+ +[AffirmPrepareAuth prepareAuthWithCompletion:] call, to the checkout URL. Without a session code (nil or
+ empty) or a code verifier, the checkout proceeds as a standard checkout.
  */
 @property (nonatomic, copy, nullable) NSString *sessionCode;
 
