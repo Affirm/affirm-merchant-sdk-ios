@@ -10,6 +10,7 @@
 #import <AffirmSDK/AffirmSDK.h>
 #import "RenderMigrationViewController.h"
 #import "PromoTableViewController.h"
+#import "ConnectedAccountsViewController.h"
 #import "Button.h"
 
 @interface ViewController () <UITextFieldDelegate, AffirmPrequalDelegate, AffirmCheckoutDelegate>
@@ -115,6 +116,7 @@
 
     [self addButtonWithTitle:@"Native → HTML render demo" action:@selector(showRenderMigrationDemo:) tintsWhenPressed:NO];
     [self addButtonWithTitle:@"Promos in a table view" action:@selector(showPromoTableDemo:) tintsWhenPressed:NO];
+    [self addButtonWithTitle:@"Connected Accounts" action:@selector(showConnectedAccountsDemo:) tintsWhenPressed:NO];
     [self addButtonWithTitle:@"Buy with Affirm" action:@selector(checkout:) tintsWhenPressed:YES];
     [self addButtonWithTitle:@"Failed Checkout" action:@selector(showFailedCheckout:) tintsWhenPressed:YES];
     UIButton *vcnButton = [self addButtonWithTitle:@"VCN Checkout" action:@selector(vcnCheckout:) tintsWhenPressed:YES];
@@ -205,6 +207,12 @@
 - (void)showPromoTableDemo:(id)sender
 {
     UINavigationController *nav = [[UINavigationController alloc] initWithRootViewController:[PromoTableViewController new]];
+    [self presentViewController:nav animated:YES completion:nil];
+}
+
+- (void)showConnectedAccountsDemo:(id)sender
+{
+    UINavigationController *nav = [[UINavigationController alloc] initWithRootViewController:[ConnectedAccountsViewController new]];
     [self presentViewController:nav animated:YES completion:nil];
 }
 
