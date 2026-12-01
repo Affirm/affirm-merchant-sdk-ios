@@ -20,6 +20,10 @@
 	<string>1</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Affirm uses the camera to verify your identity.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Affirm uses the microphone to verify your identity.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>OpenSansCondensed-LightItalic.ttf</string>

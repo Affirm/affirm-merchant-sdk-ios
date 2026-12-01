@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body { font-family: -apple-system, sans-serif; margin: 16px; }
+        button { display: block; width: 100%; margin: 8px 0; padding: 14px; font-size: 16px; }
+        video { width: 100%; max-height: 240px; background: #000; transform: scaleX(-1); }
+        #meter { background: #ddd; }
+        #level { height: 16px; width: 0; background: #4caf50; }
+        #log { font-family: monospace; font-size: 12px; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+<h3>Media test page</h3>
+<div>Origin: <span id="origin"></span></div>
+<button onclick="capture({ video: true }, 'camera')">Camera</button>
+<button onclick="capture({ audio: true }, 'microphone')">Microphone</button>
+<button onclick="capture({ video: true, audio: true }, 'camera and microphone')">
+    Camera and microphone
+</button>
+<button onclick="stop(); log('stopped')">Stop</button>
+<video id="video" autoplay playsinline muted></video>
+<div>Microphone level</div>
+<div id="meter"><div id="level"></div></div>
+<div id="log"></div>
+<script>
+    var video = document.getElementById('video');
+    var level = document.getElementById('level');
+    var stream = null;
+    var audioContext = null;
+    var frame = 0;
+    // Each capture bumps it, so a request answered after a newer one, or after Stop, is dropped.
+    var current = 0;
+
+    document.getElementById('origin').textContent = location.origin;
+
+    function log(message) {
+        console.log('[media-test] ' + message);
+        var line = new Date().toLocaleTimeString() + ' ' + message + '\n';
+        var panel = document.getElementById('log');
+        panel.textContent = line + panel.textContent;
+    }
+
+    function stop() {
+        current++;
+        if (stream) {
+            stream.getTracks().forEach(function (track) { track.stop(); });
+            stream = null;
+        }
+        if (audioContext) {
+            audioContext.close();
+            audioContext = null;
+        }
+        cancelAnimationFrame(frame);
+        video.srcObject = null;
+        level.style.width = '0';
+    }
+
+    function showLevel(audio) {
+        audioContext = new AudioContext();
+        // Created outside the tap, so it may start suspended.
+        audioContext.resume();
+        var analyser = audioContext.createAnalyser();
+        audioContext.createMediaStreamSource(audio).connect(analyser);
+        var samples = new Uint8Array(analyser.fftSize);
+        (function draw() {
+            analyser.getByteTimeDomainData(samples);
+            var peak = 0;
+            for (var i = 0; i < samples.length; i++) {
+                peak = Math.max(peak, Math.abs(samples[i] - 128));
+            }
+            level.style.width = Math.min(100, peak * 100 / 64) + '%';
+            frame = requestAnimationFrame(draw);
+        })();
+    }
+
+    function capture(constraints, name) {
+        stop();
+        var request = current;
+        log(name + ': requesting');
+        navigator.mediaDevices.getUserMedia(constraints).then(function (result) {
+            if (request !== current) {
+                result.getTracks().forEach(function (track) { track.stop(); });
+                return;
+            }
+            stream = result;
+            log(name + ': granted ' + result.getTracks().map(function (track) {
+                return track.kind;
+            }).join(' and '));
+            if (constraints.video) {
+                video.srcObject = result;
+                video.play().catch(function (e) { log(name + ': preview failed: ' + e.name); });
+            }
+            if (constraints.audio) {
+                showLevel(result);
+            }
+        }).catch(function (e) {
+            if (request === current) {
+                log(name + ': ' + e.name + ': ' + e.message);
+            }
+        });
+    }
+</script>
+</body>
+</html>
