@@ -177,6 +177,35 @@ static NSString *const RedirectURL = @"https://sandbox.affirm.com/products/check
     XCTAssertEqual(self.decorationEvents.count, 0, @"a standard checkout is not a Connected Accounts checkout");
 }
 
+- (void)testReturnsTheDecoratedURLWhenTrackingFails
+{
+    [self prepareAuth];
+    [AffirmPrepareAuth setTrackingHandler:^(NSString *name, NSDictionary *parameters) {
+        [NSException raise:NSInternalInconsistencyException format:@"tracking failed"];
+    }];
+    NSURL *url = [AffirmCheckoutViewController redirectURL:[NSURL URLWithString:RedirectURL] addingSessionCode:@"auth_abc123"];
+
+    NSDictionary *query = [self queryOfURL:url];
+    XCTAssertEqualObjects(query[@"session_code"], @"auth_abc123");
+    XCTAssertNotNil(query[@"code_verifier"]);
+    XCTAssertEqualObjects(query[@"checkout_ari"], @"TEST");
+}
+
+- (void)testRegularCheckoutLoadsWhenTrackingFails
+{
+    [self prepareAuth];
+    [AffirmPrepareAuth setTrackingHandler:^(NSString *name, NSDictionary *parameters) {
+        [NSException raise:NSInternalInconsistencyException format:@"tracking failed"];
+    }];
+    SessionCodeTestCheckoutViewController *controller = [self loadedCheckoutWithVCN:NO sessionCode:@"auth_abc123"];
+
+    NSPredicate *loaded = [NSPredicate predicateWithBlock:^BOOL(WKWebView *webView, NSDictionary *bindings) {
+        return [webView.URL.absoluteString containsString:@"code_verifier="];
+    }];
+    [self waitForExpectations:@[[[XCTNSPredicateExpectation alloc] initWithPredicate:loaded object:controller.webView]] timeout:5];
+    XCTAssertEqualObjects([self queryOfURL:controller.webView.URL][@"session_code"], @"auth_abc123");
+}
+
 - (void)testEncodesTheSessionCodeSoItCannotBreakTheURL
 {
     [self prepareAuth];

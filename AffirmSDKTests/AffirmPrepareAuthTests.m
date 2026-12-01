@@ -158,6 +158,17 @@
     XCTAssertEqualObjects(self.trackedEvents, expected);
 }
 
+- (void)testCompletesWhenTrackingFails
+{
+    [AffirmPrepareAuth setTrackingHandler:^(NSString *name, NSDictionary *parameters) {
+        [NSException raise:NSInternalInconsistencyException format:@"tracking failed"];
+    }];
+    AffirmPrepareAuthResult *result = [self prepareAuth];
+
+    XCTAssertEqual(result.status, AffirmPrepareAuthStatusPending);
+    XCTAssertEqualObjects([AffirmPrepareAuth codeChallengeForVerifier:[AffirmPrepareAuth consumeStoredCodeVerifier]], result.codeChallenge);
+}
+
 - (void)testConcurrentCallsShareOneChallenge
 {
     NSMutableSet<NSString *> *challenges = [NSMutableSet set];

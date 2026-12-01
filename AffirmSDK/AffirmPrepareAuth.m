@@ -112,16 +112,21 @@ static NSString *AffirmBase64URLEncode(NSData *data)
 }
 
 // Internal. Connected Accounts events go through here so tests can record them without a network.
+// Tracking must never stop prepareAuth or checkout, so its failures are dropped.
 + (void)trackEvent:(NSString *)name parameters:(NSDictionary *)parameters
 {
     AffirmTrackingHandler handler;
     @synchronized (self) {
         handler = AffirmTracking;
     }
-    if (handler) {
-        handler(name, parameters);
-    } else {
-        [[AffirmLogger sharedInstance] trackEvent:name parameters:parameters];
+    @try {
+        if (handler) {
+            handler(name, parameters);
+        } else {
+            [[AffirmLogger sharedInstance] trackEvent:name parameters:parameters];
+        }
+    } @catch (NSException *exception) {
+        NSLog(@"[AffirmSDK] Connected Accounts tracking failed: %@", exception.reason);
     }
 }
 
