@@ -16,6 +16,7 @@ All notable changes to the SDK will be documented in this file.
 - Ignore late promo responses after a promo is configured again
 - VoiceOver reads a promo as one button, activated only once the promo is shown
 - Report each promo render's renderer decision and result to Affirm's tracker, without promo text or consumer data
+- Let UK checkout pages use the camera and microphone for identity verification; apps that offer Affirm in the UK need `NSCameraUsageDescription` and `NSMicrophoneUsageDescription` in their `Info.plist`
 - Fix a crash in `AffirmOrderTrackerViewController trackOrder:products:` in apps on the scene lifecycle, whose app delegate has no `window`
 - Add Express Checkout: `AffirmCheckout.isExpressCheckout`, `shippingAndTotalsCallbackURL` and `expressCheckoutWithItems:orderId:shippingAndTotalsCallbackURL:metadata:error:`, which returns an error when a required field is missing. An Express Checkout is created with `/api/checkout-bff/v1/create-checkout`, without the shipping address, shipping, tax or total, and does not support VCN
 - Read the error code and message of checkout-bff errors

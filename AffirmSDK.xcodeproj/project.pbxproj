@@ -66,6 +66,9 @@
 		F17A0A032C90000100A11F01 /* AffirmPromoRendering.h in Headers */ = {isa = PBXBuildFile; fileRef = F17A0A012C90000100A11F01 /* AffirmPromoRendering.h */; settings = {ATTRIBUTES = (Private, ); }; };
 		F17A0A042C90000100A11F01 /* AffirmPromoRendering.m in Sources */ = {isa = PBXBuildFile; fileRef = F17A0A022C90000100A11F01 /* AffirmPromoRendering.m */; };
 		F17A0A062C90000100A11F01 /* AffirmPromoRenderingTests.m in Sources */ = {isa = PBXBuildFile; fileRef = F17A0A052C90000100A11F01 /* AffirmPromoRenderingTests.m */; };
+		CA3E00032C90000100A11F01 /* AffirmMediaCapture.h in Headers */ = {isa = PBXBuildFile; fileRef = CA3E00012C90000100A11F01 /* AffirmMediaCapture.h */; settings = {ATTRIBUTES = (Private, ); }; };
+		CA3E00042C90000100A11F01 /* AffirmMediaCapture.m in Sources */ = {isa = PBXBuildFile; fileRef = CA3E00022C90000100A11F01 /* AffirmMediaCapture.m */; };
+		CA3E00062C90000100A11F01 /* AffirmMediaCaptureTests.m in Sources */ = {isa = PBXBuildFile; fileRef = CA3E00052C90000100A11F01 /* AffirmMediaCaptureTests.m */; };
 		7965AB36223656680063198F /* AffirmSDK.bundle in Resources */ = {isa = PBXBuildFile; fileRef = 7965AB35223656680063198F /* AffirmSDK.bundle */; };
 		79B1ABEE222FC929009EE7FA /* AffirmShippingDetail.h in Headers */ = {isa = PBXBuildFile; fileRef = 79B1ABEC222FC929009EE7FA /* AffirmShippingDetail.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		DA33DCF2223A2FD7009D73CA /* AffirmDiscount.h in Headers */ = {isa = PBXBuildFile; fileRef = DA33DCF0223A2FD7009D73CA /* AffirmDiscount.h */; settings = {ATTRIBUTES = (Public, ); }; };
@@ -167,6 +170,9 @@
 		F17A0A012C90000100A11F01 /* AffirmPromoRendering.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AffirmPromoRendering.h; sourceTree = "<group>"; };
 		F17A0A022C90000100A11F01 /* AffirmPromoRendering.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AffirmPromoRendering.m; sourceTree = "<group>"; };
 		F17A0A052C90000100A11F01 /* AffirmPromoRenderingTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AffirmPromoRenderingTests.m; sourceTree = "<group>"; };
+		CA3E00012C90000100A11F01 /* AffirmMediaCapture.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AffirmMediaCapture.h; sourceTree = "<group>"; };
+		CA3E00022C90000100A11F01 /* AffirmMediaCapture.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AffirmMediaCapture.m; sourceTree = "<group>"; };
+		CA3E00052C90000100A11F01 /* AffirmMediaCaptureTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AffirmMediaCaptureTests.m; sourceTree = "<group>"; };
 		7965AB35223656680063198F /* AffirmSDK.bundle */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.plug-in"; path = AffirmSDK.bundle; sourceTree = "<group>"; };
 		79B1ABEC222FC929009EE7FA /* AffirmShippingDetail.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AffirmShippingDetail.h; sourceTree = "<group>"; };
 		79B1ABED222FC929009EE7FA /* AffirmShippingDetail.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AffirmShippingDetail.m; sourceTree = "<group>"; };
@@ -262,6 +268,8 @@
 				F17A0A022C90000100A11F01 /* AffirmPromoRendering.m */,
 				7965AB2922362FD00063198F /* AffirmBaseWebViewController.h */,
 				7965AB2A22362FD00063198F /* AffirmBaseWebViewController.m */,
+				CA3E00012C90000100A11F01 /* AffirmMediaCapture.h */,
+				CA3E00022C90000100A11F01 /* AffirmMediaCapture.m */,
 				79088B4B2238D20D0059D691 /* AffirmPrequalModalViewController.h */,
 				79088B4C2238D20D0059D691 /* AffirmPrequalModalViewController.m */,
 				DA77629B223F959F00FB2DB3 /* AffirmPopupViewController.h */,
@@ -313,6 +321,7 @@
 			children = (
 				08FA591E222D08E5007E5E4E /* AffirmSDKTests.m */,
 				F17A0A052C90000100A11F01 /* AffirmPromoRenderingTests.m */,
+				CA3E00052C90000100A11F01 /* AffirmMediaCaptureTests.m */,
 				E1C0B7A62F00000100EC0001 /* AffirmCheckoutButtonTests.m */,
 				7944D9BD224212AE0040525E /* AffirmConfigurationTests.m */,
 				DAE186B222437D380088B34D /* AffirmCheckoutTest.m */,
@@ -338,6 +347,7 @@
 				7965AB3322364E520063198F /* AffirmPromotionalButton.h in Headers */,
 				E1C0B7A12F00000100EC0001 /* AffirmCheckoutButton.h in Headers */,
 				F17A0A032C90000100A11F01 /* AffirmPromoRendering.h in Headers */,
+				CA3E00032C90000100A11F01 /* AffirmMediaCapture.h in Headers */,
 				DA33DCF2223A2FD7009D73CA /* AffirmDiscount.h in Headers */,
 				7965AB2B22362FD00063198F /* AffirmBaseWebViewController.h in Headers */,
 				79B1ABEE222FC929009EE7FA /* AffirmShippingDetail.h in Headers */,
@@ -501,6 +511,7 @@
 				7965AB3422364E520063198F /* AffirmPromotionalButton.m in Sources */,
 				E1C0B7A22F00000100EC0001 /* AffirmCheckoutButton.m in Sources */,
 				F17A0A042C90000100A11F01 /* AffirmPromoRendering.m in Sources */,
+				CA3E00042C90000100A11F01 /* AffirmMediaCapture.m in Sources */,
 				F17A0B022C90000100A11F01 /* AffirmPrepareAuth.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -517,6 +528,7 @@
 				F17A0B072C90000100A11F01 /* AffirmCheckoutSessionCodeTests.m in Sources */,
 				08FA591F222D08E5007E5E4E /* AffirmSDKTests.m in Sources */,
 				F17A0A062C90000100A11F01 /* AffirmPromoRenderingTests.m in Sources */,
+				CA3E00062C90000100A11F01 /* AffirmMediaCaptureTests.m in Sources */,
 				E1C0B7A32F00000100EC0001 /* AffirmCheckoutButtonTests.m in Sources */,
 				DA33DCF9223A30ED009D73CA /* AffirmItem.m in Sources */,
 				7944D9BE224212AE0040525E /* AffirmConfigurationTests.m in Sources */,

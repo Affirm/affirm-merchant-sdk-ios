@@ -115,6 +115,25 @@ Once the checkout has been successfully confirmed by the user, the AffirmCheckou
 
 Note - For VCN Checkout, all actions should be done using your existing payment gateway and debit card processor using the virtual card number returned after a successful checkout.
 
+### Checkout camera and microphone
+
+UK checkout (`uk.affirm.com`) may ask the customer to verify their identity with a photo of an ID document and a selfie. The capture runs inside the checkout page, so the checkout web view needs the camera, and for some steps the microphone.
+
+If you offer Affirm in the UK, add both usage descriptions to your app's `Info.plist`:
+
+```xml
+<key>NSCameraUsageDescription</key>
+<string>Affirm uses the camera to verify your identity.</string>
+<key>NSMicrophoneUsageDescription</key>
+<string>Affirm uses the microphone to verify your identity.</string>
+```
+
+iOS shows its camera and microphone permission prompts the first time checkout asks for them. If the customer declines, the page is told the camera is unavailable and checkout handles it.
+
+The SDK only gives the camera and microphone to checkout, and only when the checkout page is served over https from `uk.affirm.com` or one of its subdomains. Promotional messaging, prequalification and other SDK pages are always denied.
+
+If you only offer Affirm outside the UK, no change is needed. When a usage description is missing, the SDK denies the request and logs a warning that names the missing key; your app does not crash.
+
 ### Express Checkout
 
 Express Checkout lets the customer pick a shipping address in Affirm. Affirm then gets the shipping, tax and total from your Shipping & Totals endpoint, so the checkout does not send a shipping address, shipping amount, tax amount or total. Your merchant account must have Express Checkout enabled.

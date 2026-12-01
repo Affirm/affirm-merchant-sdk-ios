@@ -37,6 +37,13 @@ NS_ASSUME_NONNULL_BEGIN
  */
 - (void)dismiss;
 
+/**
+ Called in viewDidLoad before the web view is created. WKWebView copies its configuration, so later changes have no effect. Does nothing by default.
+
+ @param configuration The configuration the web view will be created with
+ */
+- (void)configureWebViewConfiguration:(WKWebViewConfiguration *)configuration;
+
 - (instancetype)init NS_UNAVAILABLE;
 + (instancetype)new NS_UNAVAILABLE;
 - (nullable instancetype)initWithCoder:(NSCoder *)aDecoder NS_UNAVAILABLE;

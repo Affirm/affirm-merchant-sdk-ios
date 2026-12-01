@@ -19,6 +19,7 @@
 #import "AffirmReasonCode.h"
 #import "AffirmRequest.h"
 #import "AffirmLogger.h"
+#import "AffirmMediaCapture.h"
 #import "AffirmConstants.h"
 #import "AffirmUtils.h"
 #import "AffirmPrepareAuth.h"
@@ -241,7 +242,36 @@ NS_SWIFT_NAME(init(delegate:checkout:creditCard:getReasonCodes:)) NS_DESIGNATED_
     }
 }
 
+- (void)configureWebViewConfiguration:(WKWebViewConfiguration *)configuration
+{
+    [super configureWebViewConfiguration:configuration];
+    configuration.allowsInlineMediaPlayback = YES;
+}
+
 #pragma mark - WKUIDelegate
+
+- (void)webView:(WKWebView *)webView requestMediaCapturePermissionForOrigin:(WKSecurityOrigin *)origin initiatedByFrame:(WKFrameInfo *)frame type:(WKMediaCaptureType)type decisionHandler:(void (^)(WKPermissionDecision))decisionHandler
+{
+    NSDictionary *infoDictionary = [NSBundle mainBundle].infoDictionary;
+    NSString *reason = [AffirmMediaCapture denialReasonForOriginProtocol:origin.protocol
+                                                                 pageURL:webView.URL
+                                                                    type:type
+                                                          infoDictionary:infoDictionary];
+    NSString *originHost = origin.host ?: @"";
+    if (reason) {
+        NSArray<NSString *> *missing = [AffirmMediaCapture missingUsageDescriptionsForType:type infoDictionary:infoDictionary];
+        if (missing.count > 0 && [AffirmMediaCapture isMediaCapturePage:webView.URL]) {
+            NSLog(@"[AffirmSDK] Checkout asked for the camera or microphone, but the app's Info.plist has no %@. Add it to let customers verify their identity in checkout.", [missing componentsJoinedByString:@" or "]);
+        }
+        [[AffirmLogger sharedInstance] logEvent:@"Checkout media capture denied"
+                                     parameters:@{@"origin_host": originHost, @"reason": reason}];
+        decisionHandler(WKPermissionDecisionDeny);
+        return;
+    }
+    [[AffirmLogger sharedInstance] logEvent:@"Checkout media capture granted"
+                                 parameters:@{@"origin_host": originHost}];
+    decisionHandler(WKPermissionDecisionGrant);
+}
 
 - (WKWebView *)webView:(WKWebView *)webView createWebViewWithConfiguration:(WKWebViewConfiguration *)configuration forNavigationAction:(WKNavigationAction *)navigationAction windowFeatures:(WKWindowFeatures *)windowFeatures
 {

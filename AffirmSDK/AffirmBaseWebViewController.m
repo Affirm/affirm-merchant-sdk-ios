@@ -32,6 +32,7 @@
     configuration.preferences.javaScriptEnabled = YES;
     configuration.applicationNameForUserAgent = [NSString stringWithFormat:@"Affirm-iOS-SDK-%@", [AffirmConfiguration affirmSDKVersion]];
     configuration.processPool = [AffirmConfiguration sharedInstance].pool;
+    [self configureWebViewConfiguration:configuration];
     WKWebView *webView = [[WKWebView alloc] initWithFrame:self.view.bounds configuration:configuration];
     webView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
     webView.contentMode = UIViewContentModeScaleAspectFit;
@@ -75,7 +76,17 @@
     [self dismissViewControllerAnimated:YES completion:nil];
 }
 
+- (void)configureWebViewConfiguration:(WKWebViewConfiguration *)configuration
+{
+}
+
 #pragma mark - WKUIDelegate
+
+- (void)webView:(WKWebView *)webView requestMediaCapturePermissionForOrigin:(WKSecurityOrigin *)origin initiatedByFrame:(WKFrameInfo *)frame type:(WKMediaCaptureType)type decisionHandler:(void (^)(WKPermissionDecision))decisionHandler
+{
+    decisionHandler(WKPermissionDecisionDeny);
+}
+
 - (void)webView:(WKWebView *)webView didStartProvisionalNavigation:(WKNavigation *)navigation
 {
     [self.activityIndicatorView startAnimating];
