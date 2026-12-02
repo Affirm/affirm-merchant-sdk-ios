@@ -260,10 +260,17 @@ requestMediaCapturePermissionForOrigin:(WKSecurityOrigin *)origin
 
 - (void)testUserAgentKeepsSDKVersion
 {
-    AffirmPopupViewController *popup = [[AffirmPopupViewController alloc] initWithURL:[NSURL URLWithString:@"about:blank"]];
-    [popup loadViewIfNeeded];
+    // The base controller loads nothing. A loaded page would start WebKit processes that outlive
+    // this test and hold up the main queue in the tests after it.
+    AffirmBaseWebViewController *base = [[AffirmBaseWebViewController alloc] initWithNibName:nil bundle:nil];
+    [base loadViewIfNeeded];
     NSString *expected = [NSString stringWithFormat:@"Affirm-iOS-SDK-%@", [AffirmConfiguration affirmSDKVersion]];
-    XCTAssertEqualObjects(popup.webView.configuration.applicationNameForUserAgent, expected);
+    XCTAssertEqualObjects(base.webView.configuration.applicationNameForUserAgent, expected);
+
+    WKWebViewConfiguration *configuration = [WKWebViewConfiguration new];
+    configuration.applicationNameForUserAgent = expected;
+    [[self checkoutViewController] configureWebViewConfiguration:configuration];
+    XCTAssertEqualObjects(configuration.applicationNameForUserAgent, expected);
 }
 
 - (void)testVCNIframeAllowsCameraAndMicrophone
