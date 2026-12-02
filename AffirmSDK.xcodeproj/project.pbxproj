@@ -90,10 +90,10 @@
 		DA7762A4223F975400FB2DB3 /* AffirmCreditCard.m in Sources */ = {isa = PBXBuildFile; fileRef = DA7762A1223F975400FB2DB3 /* AffirmCreditCard.m */; };
 		DAE186B322437D380088B34D /* AffirmCheckoutTest.m in Sources */ = {isa = PBXBuildFile; fileRef = DAE186B222437D380088B34D /* AffirmCheckoutTest.m */; };
 		C37A4E61D1C885D40E18B853 /* AffirmExpressCheckoutTests.m in Sources */ = {isa = PBXBuildFile; fileRef = DC8279D23F1263E9B99A34C9 /* AffirmExpressCheckoutTests.m */; };
-		F17A0B012C90000100A11F01 /* AffirmPrepareAuth.h in Headers */ = {isa = PBXBuildFile; fileRef = F17A0B032C90000100A11F01 /* AffirmPrepareAuth.h */; settings = {ATTRIBUTES = (Public, ); }; };
-		F17A0B022C90000100A11F01 /* AffirmPrepareAuth.m in Sources */ = {isa = PBXBuildFile; fileRef = F17A0B042C90000100A11F01 /* AffirmPrepareAuth.m */; };
-		F17A0B052C90000100A11F01 /* AffirmPrepareAuthTests.m in Sources */ = {isa = PBXBuildFile; fileRef = F17A0B062C90000100A11F01 /* AffirmPrepareAuthTests.m */; };
-		F17A0B072C90000100A11F01 /* AffirmCheckoutSessionCodeTests.m in Sources */ = {isa = PBXBuildFile; fileRef = F17A0B082C90000100A11F01 /* AffirmCheckoutSessionCodeTests.m */; };
+        F17A0B012C90000100A11F01 /* AffirmPrepareAuth.h in Headers */ = {isa = PBXBuildFile; fileRef = F17A0B032C90000100A11F01 /* AffirmPrepareAuth.h */; settings = {ATTRIBUTES = (Public, ); }; };
+        F17A0B022C90000100A11F01 /* AffirmPrepareAuth.m in Sources */ = {isa = PBXBuildFile; fileRef = F17A0B042C90000100A11F01 /* AffirmPrepareAuth.m */; };
+        F17A0B052C90000100A11F01 /* AffirmPrepareAuthTests.m in Sources */ = {isa = PBXBuildFile; fileRef = F17A0B062C90000100A11F01 /* AffirmPrepareAuthTests.m */; };
+        F17A0B072C90000100A11F01 /* AffirmCheckoutSessionCodeTests.m in Sources */ = {isa = PBXBuildFile; fileRef = F17A0B082C90000100A11F01 /* AffirmCheckoutSessionCodeTests.m */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
