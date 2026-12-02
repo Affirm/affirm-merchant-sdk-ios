@@ -88,6 +88,7 @@ class ViewController: UIViewController {
 
         addButton(title: "Native → HTML render demo", action: #selector(showRenderMigrationDemo))
         addButton(title: "Promos in a table view", action: #selector(showPromoTableDemo))
+        addButton(title: "Connected Accounts", action: #selector(showConnectedAccountsDemo))
         addButton(title: "Buy with Affirm", action: #selector(checkout(sender:)))
         addButton(title: "Failed Checkout", action: #selector(showFailedCheckout(sender:)))
         addButton(title: "Express Checkout demo", action: #selector(showExpressCheckoutDemo))
@@ -165,6 +166,10 @@ class ViewController: UIViewController {
 
     @objc func showPromoTableDemo() {
         present(UINavigationController(rootViewController: PromoTableViewController()), animated: true)
+    }
+
+    @objc func showConnectedAccountsDemo() {
+        present(UINavigationController(rootViewController: ConnectedAccountsViewController()), animated: true)
     }
 
     @objc func checkout(sender: Any) {

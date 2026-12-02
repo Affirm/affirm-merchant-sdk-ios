@@ -165,6 +165,39 @@ AffirmCheckoutButton *button = [[AffirmCheckoutButton alloc] initWithPageType:Af
 
 The button sizes itself with Auto Layout, and every property can also be set in Interface Builder. The light theme has no border, so place it on a background that contrasts with white.
 
+### Connected Accounts
+
+Connected Accounts lets returning customers skip signing in to Affirm. Complete the [merchant integration](https://docs.affirm.com/developers/docs/set-up-connected-accounts) first (including storing tokens on your backend), then:
+
+1. Set the account linking ID on the checkout:
+    ```objc
+    checkout.accountLinkingId = accountLinkingId;
+    ```
+2. Ask the SDK for a PKCE code challenge and send it to your backend to obtain a session code. The matching code verifier stays inside the SDK.
+    ```objc
+    [AffirmPrepareAuth prepareAuthWithCompletion:^(AffirmPrepareAuthResult *result) {
+        if (result.status == AffirmPrepareAuthStatusPending) {
+            // send result.codeChallenge to your backend, which returns a session code
+        }
+    }];
+    ```
+    ```swift
+    AffirmPrepareAuth.prepareAuth { result in
+        if result.status == .pending {
+            // send result.codeChallenge to your backend, which returns a session code
+        }
+    }
+    ```
+3. Set the session code before presenting checkout:
+    ```objc
+    AffirmCheckoutViewController *checkoutViewController = [AffirmCheckoutViewController startCheckout:checkout useVCN:NO getReasonCodes:NO delegate:self];
+    checkoutViewController.sessionCode = sessionCode;
+    UINavigationController *nav = [[UINavigationController alloc] initWithRootViewController:checkoutViewController];
+    [self presentViewController:nav animated:YES completion:nil];
+    ```
+
+The SDK appends the session code and code verifier to the checkout URL, for both regular and VCN checkout. Session codes are single use and expire after 60 seconds, so present checkout right after obtaining one, and call `prepareAuthWithCompletion:` again before the next checkout. Configure `AffirmConfiguration` before calling it; the completion is called on the main queue. If anything is missing or fails, checkout proceeds as a normal checkout. The VCN loan amount flow (`AffirmEligibilityViewController`) does not support Connected Accounts.
+
 ## Promotional Messaging
 
 Affirm promotional messaging components—monthly payment messaging and educational modals—show customers how they can use Affirm to finance their purchases. Promos consist of promotional messaging, which appears directly in your app, and a modal, which  offers users an ability to prequalify.
