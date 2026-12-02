@@ -52,7 +52,7 @@
         result = value;
         [expectation fulfill];
     }];
-    [self waitForExpectationsWithTimeout:2 handler:nil];
+    [self waitForExpectationsWithTimeout:10 handler:nil];
     return result;
 }
 
@@ -184,7 +184,7 @@
             }];
         });
     }
-    [self waitForExpectations:expectations timeout:5];
+    [self waitForExpectations:expectations timeout:10];
     XCTAssertEqual(challenges.count, 1);
 }
 

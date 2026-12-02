@@ -12,6 +12,8 @@
 #import "../AffirmSDK/AffirmConfiguration.h"
 
 static NSString *const RedirectURL = @"https://sandbox.affirm.com/products/checkout?checkout_ari=TEST";
+static const NSTimeInterval MainQueueTimeout = 10;
+static const NSTimeInterval WebViewTimeout = 30;
 
 @interface AffirmPrepareAuth (SessionCodeTesting)
 + (nullable NSString *)consumeStoredCodeVerifier;
@@ -47,6 +49,7 @@ static NSString *const RedirectURL = @"https://sandbox.affirm.com/products/check
 @interface AffirmCheckoutSessionCodeTests : XCTestCase
 @property (nonatomic, strong) SessionCodeTestDelegate *delegate;
 @property (nonatomic, strong) NSMutableArray<NSDictionary *> *decorationEvents;
+@property (nonatomic, strong) NSMutableArray<SessionCodeTestCheckoutViewController *> *controllers;
 @end
 
 @implementation AffirmCheckoutSessionCodeTests
@@ -55,6 +58,7 @@ static NSString *const RedirectURL = @"https://sandbox.affirm.com/products/check
 {
     self.continueAfterFailure = NO;
     self.delegate = [SessionCodeTestDelegate new];
+    self.controllers = [NSMutableArray array];
     [[AffirmConfiguration sharedInstance] configureWithPublicKey:@"Y8CQXFF044903JC0" environment:AffirmEnvironmentSandbox];
     [AffirmPrepareAuth consumeStoredCodeVerifier];
     NSMutableArray *decorationEvents = [NSMutableArray array];
@@ -68,6 +72,11 @@ static NSString *const RedirectURL = @"https://sandbox.affirm.com/products/check
 
 - (void)tearDown
 {
+    // A checkout still loading from the network would hold up the main queue in the tests after this one.
+    for (SessionCodeTestCheckoutViewController *controller in self.controllers) {
+        [controller.webView stopLoading];
+    }
+    [self.controllers removeAllObjects];
     [AffirmPrepareAuth setTrackingHandler:nil];
     [AffirmPrepareAuth consumeStoredCodeVerifier];
 }
@@ -80,7 +89,7 @@ static NSString *const RedirectURL = @"https://sandbox.affirm.com/products/check
         challenge = result.codeChallenge;
         [expectation fulfill];
     }];
-    [self waitForExpectationsWithTimeout:2 handler:nil];
+    [self waitForExpectationsWithTimeout:MainQueueTimeout handler:nil];
     XCTAssertNotNil(challenge);
     return challenge;
 }
@@ -104,6 +113,7 @@ static NSString *const RedirectURL = @"https://sandbox.affirm.com/products/check
                                                                                                                  useVCN:useVCN
                                                                                                          getReasonCodes:NO];
     controller.sessionCode = sessionCode;
+    [self.controllers addObject:controller];
     [controller loadViewIfNeeded];
     [controller loadRedirectURL:[NSURL URLWithString:RedirectURL]];
     return controller;
@@ -202,7 +212,7 @@ static NSString *const RedirectURL = @"https://sandbox.affirm.com/products/check
     NSPredicate *loaded = [NSPredicate predicateWithBlock:^BOOL(WKWebView *webView, NSDictionary *bindings) {
         return [webView.URL.absoluteString containsString:@"code_verifier="];
     }];
-    [self waitForExpectations:@[[[XCTNSPredicateExpectation alloc] initWithPredicate:loaded object:controller.webView]] timeout:5];
+    [self waitForExpectations:@[[[XCTNSPredicateExpectation alloc] initWithPredicate:loaded object:controller.webView]] timeout:WebViewTimeout];
     XCTAssertEqualObjects([self queryOfURL:controller.webView.URL][@"session_code"], @"auth_abc123");
 }
 
@@ -231,7 +241,7 @@ static NSString *const RedirectURL = @"https://sandbox.affirm.com/products/check
     NSPredicate *loaded = [NSPredicate predicateWithBlock:^BOOL(WKWebView *webView, NSDictionary *bindings) {
         return [webView.URL.absoluteString containsString:@"code_verifier="];
     }];
-    [self waitForExpectations:@[[[XCTNSPredicateExpectation alloc] initWithPredicate:loaded object:controller.webView]] timeout:5];
+    [self waitForExpectations:@[[[XCTNSPredicateExpectation alloc] initWithPredicate:loaded object:controller.webView]] timeout:WebViewTimeout];
     XCTAssertEqualObjects([self queryOfURL:controller.webView.URL][@"session_code"], @"auth_abc123");
 }
 
@@ -242,7 +252,7 @@ static NSString *const RedirectURL = @"https://sandbox.affirm.com/products/check
     NSPredicate *loaded = [NSPredicate predicateWithBlock:^BOOL(WKWebView *webView, NSDictionary *bindings) {
         return webView.URL != nil;
     }];
-    [self waitForExpectations:@[[[XCTNSPredicateExpectation alloc] initWithPredicate:loaded object:controller.webView]] timeout:5];
+    [self waitForExpectations:@[[[XCTNSPredicateExpectation alloc] initWithPredicate:loaded object:controller.webView]] timeout:WebViewTimeout];
     XCTAssertEqualObjects(controller.webView.URL.absoluteString, RedirectURL);
 }
 
@@ -258,7 +268,7 @@ static NSString *const RedirectURL = @"https://sandbox.affirm.com/products/check
         }];
         return [html containsString:@"var url"];
     }];
-    [self waitForExpectations:@[[[XCTNSPredicateExpectation alloc] initWithPredicate:loaded object:controller.webView]] timeout:5];
+    [self waitForExpectations:@[[[XCTNSPredicateExpectation alloc] initWithPredicate:loaded object:controller.webView]] timeout:WebViewTimeout];
 
     NSRange start = [html rangeOfString:@"var url = \""];
     NSString *rest = [html substringFromIndex:NSMaxRange(start)];
