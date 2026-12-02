@@ -45,8 +45,9 @@ typedef NS_ENUM(NSInteger, AffirmPrepareAuthStatus) {
 /**
  Returns the code challenge to send to your server, which exchanges it for a session code.
 
- Until a checkout uses it, repeated calls return the same challenge. If the result is unavailable,
- proceed with a standard checkout without a session code.
+ Until a checkout uses it, repeated calls return the same challenge. Configure AffirmConfiguration first;
+ before that, the result is unavailable. If the result is unavailable, proceed with a standard checkout
+ without a session code.
 
  @param completion Called on the main queue with the result.
  */

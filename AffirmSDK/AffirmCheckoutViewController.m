@@ -26,6 +26,7 @@
 @interface AffirmPrepareAuth ()
 
 + (nullable NSString *)consumeStoredCodeVerifier;
++ (void)trackEvent:(NSString *)name parameters:(NSDictionary *)parameters;
 
 @end
 
@@ -193,19 +194,23 @@ NS_SWIFT_NAME(init(delegate:checkout:creditCard:getReasonCodes:)) NS_DESIGNATED_
 
 + (NSURL *)redirectURL:(NSURL *)redirectURL addingSessionCode:(nullable NSString *)sessionCode
 {
-    if (sessionCode == nil) {
+    if (sessionCode.length == 0) {
         return redirectURL;
     }
+    NSURL *decoratedURL;
     NSString *codeVerifier = [AffirmPrepareAuth consumeStoredCodeVerifier];
-    if (codeVerifier == nil) {
-        return redirectURL;
+    if (codeVerifier) {
+        NSURLComponents *components = [NSURLComponents componentsWithURL:redirectURL resolvingAgainstBaseURL:YES];
+        components.queryItems = [(components.queryItems ?: @[]) arrayByAddingObjectsFromArray:@[
+            [NSURLQueryItem queryItemWithName:@"session_code" value:sessionCode],
+            [NSURLQueryItem queryItemWithName:@"code_verifier" value:codeVerifier],
+        ]];
+        decoratedURL = components.URL;
     }
-    NSURLComponents *components = [NSURLComponents componentsWithURL:redirectURL resolvingAgainstBaseURL:YES];
-    components.queryItems = [(components.queryItems ?: @[]) arrayByAddingObjectsFromArray:@[
-        [NSURLQueryItem queryItemWithName:@"session_code" value:sessionCode],
-        [NSURLQueryItem queryItemWithName:@"code_verifier" value:codeVerifier],
-    ]];
-    return components.URL ?: redirectURL;
+    [AffirmPrepareAuth trackEvent:@"Connected accounts checkout decorated"
+                       parameters:@{@"decorated": @(decoratedURL != nil),
+                                    @"checkout_ari": redirectURL.lastPathComponent ?: @""}];
+    return decoratedURL ?: redirectURL;
 }
 
 - (void)loadRedirectURL:(NSURL *)redirectURL

@@ -6,16 +6,20 @@
 //
 
 #import "AffirmPrepareAuth.h"
+#import "AffirmConfiguration.h"
+#import "AffirmLogger.h"
 #import <CommonCrypto/CommonDigest.h>
 #import <Security/Security.h>
 
 static const size_t AffirmCodeVerifierByteCount = 32;
 
 typedef BOOL (^AffirmRandomBytesHandler)(size_t count, uint8_t *bytes);
+typedef void (^AffirmTrackingHandler)(NSString *name, NSDictionary *parameters);
 
 static NSString *AffirmStoredCodeVerifier;
 static NSString *AffirmStoredCodeChallenge;
 static AffirmRandomBytesHandler AffirmRandomBytes;
+static AffirmTrackingHandler AffirmTracking;
 
 static NSString *AffirmBase64URLEncode(NSData *data)
 {
@@ -42,7 +46,15 @@ static NSString *AffirmBase64URLEncode(NSData *data)
 
 + (void)prepareAuthWithCompletion:(void (^)(AffirmPrepareAuthResult *result))completion
 {
-    AffirmPrepareAuthResult *result = [self prepareAuth];
+    AffirmPrepareAuthResult *result;
+    if ([AffirmConfiguration sharedInstance].publicKey.length == 0) {
+        [[AffirmLogger sharedInstance] logEvent:@"Connected Accounts prepareAuth called before AffirmConfiguration was configured"];
+        result = [[AffirmPrepareAuthResult alloc] initWithStatus:AffirmPrepareAuthStatusUnavailable codeChallenge:nil];
+    } else {
+        result = [self prepareAuth];
+        [self trackEvent:@"Connected accounts prepare auth"
+              parameters:@{@"status": result.status == AffirmPrepareAuthStatusPending ? @"pending" : @"unavailable"}];
+    }
     if (completion) {
         dispatch_async(dispatch_get_main_queue(), ^{
             completion(result);
@@ -96,6 +108,33 @@ static NSString *AffirmBase64URLEncode(NSData *data)
 {
     @synchronized (self) {
         AffirmRandomBytes = [handler copy];
+    }
+}
+
+// Internal. Connected Accounts events go through here so tests can record them without a network.
+// Tracking must never stop prepareAuth or checkout, so its failures are dropped.
++ (void)trackEvent:(NSString *)name parameters:(NSDictionary *)parameters
+{
+    AffirmTrackingHandler handler;
+    @synchronized (self) {
+        handler = AffirmTracking;
+    }
+    @try {
+        if (handler) {
+            handler(name, parameters);
+        } else {
+            [[AffirmLogger sharedInstance] trackEvent:name parameters:parameters];
+        }
+    } @catch (NSException *exception) {
+        NSLog(@"[AffirmSDK] Connected Accounts tracking failed: %@", exception.reason);
+    }
+}
+
+// Internal, for tests: receives tracked events instead of AffirmLogger. Nil restores AffirmLogger.
++ (void)setTrackingHandler:(nullable AffirmTrackingHandler)handler
+{
+    @synchronized (self) {
+        AffirmTracking = [handler copy];
     }
 }
 

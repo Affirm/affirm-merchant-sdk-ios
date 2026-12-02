@@ -6,14 +6,17 @@
 #import <XCTest/XCTest.h>
 #import <CommonCrypto/CommonDigest.h>
 #import "../AffirmSDK/AffirmPrepareAuth.h"
+#import "../AffirmSDK/AffirmConfiguration.h"
 
 @interface AffirmPrepareAuth (Testing)
 + (nullable NSString *)consumeStoredCodeVerifier;
 + (NSString *)codeChallengeForVerifier:(NSString *)verifier;
 + (void)setRandomBytesHandler:(nullable BOOL (^)(size_t count, uint8_t *bytes))handler;
++ (void)setTrackingHandler:(nullable void (^)(NSString *name, NSDictionary *parameters))handler;
 @end
 
 @interface AffirmPrepareAuthTests : XCTestCase
+@property (nonatomic, strong) NSMutableArray<NSDictionary *> *trackedEvents;
 @end
 
 @implementation AffirmPrepareAuthTests
@@ -21,13 +24,22 @@
 - (void)setUp
 {
     self.continueAfterFailure = NO;
+    [[AffirmConfiguration sharedInstance] configureWithPublicKey:@"Y8CQXFF044903JC0" environment:AffirmEnvironmentSandbox];
     [AffirmPrepareAuth setRandomBytesHandler:nil];
     [AffirmPrepareAuth consumeStoredCodeVerifier];
+    NSMutableArray *trackedEvents = [NSMutableArray array];
+    self.trackedEvents = trackedEvents;
+    [AffirmPrepareAuth setTrackingHandler:^(NSString *name, NSDictionary *parameters) {
+        @synchronized (trackedEvents) {
+            [trackedEvents addObject:@{@"name": name, @"parameters": parameters}];
+        }
+    }];
 }
 
 - (void)tearDown
 {
     [AffirmPrepareAuth setRandomBytesHandler:nil];
+    [AffirmPrepareAuth setTrackingHandler:nil];
     [AffirmPrepareAuth consumeStoredCodeVerifier];
 }
 
@@ -114,6 +126,47 @@
 
     [AffirmPrepareAuth setRandomBytesHandler:nil];
     XCTAssertEqual([self prepareAuth].status, AffirmPrepareAuthStatusPending, @"a later call should still work");
+}
+
+- (void)testReturnsUnavailableBeforeTheSDKIsConfigured
+{
+    AffirmConfiguration *configuration = [AffirmConfiguration sharedInstance];
+    NSString *publicKey = configuration.publicKey;
+    [configuration setValue:nil forKey:@"publicKey"];
+    AffirmPrepareAuthResult *result = [self prepareAuth];
+    [configuration setValue:publicKey forKey:@"publicKey"];
+
+    XCTAssertEqual(result.status, AffirmPrepareAuthStatusUnavailable);
+    XCTAssertNil(result.codeChallenge);
+    XCTAssertNil([AffirmPrepareAuth consumeStoredCodeVerifier], @"an unconfigured call should store nothing");
+    XCTAssertEqual(self.trackedEvents.count, 0, @"there is no merchant to track for yet");
+}
+
+- (void)testTracksTheStatus
+{
+    [self prepareAuth];
+    [AffirmPrepareAuth consumeStoredCodeVerifier];
+    [AffirmPrepareAuth setRandomBytesHandler:^BOOL(size_t count, uint8_t *bytes) {
+        return NO;
+    }];
+    [self prepareAuth];
+
+    NSArray *expected = @[
+        @{@"name": @"Connected accounts prepare auth", @"parameters": @{@"status": @"pending"}},
+        @{@"name": @"Connected accounts prepare auth", @"parameters": @{@"status": @"unavailable"}},
+    ];
+    XCTAssertEqualObjects(self.trackedEvents, expected);
+}
+
+- (void)testCompletesWhenTrackingFails
+{
+    [AffirmPrepareAuth setTrackingHandler:^(NSString *name, NSDictionary *parameters) {
+        [NSException raise:NSInternalInconsistencyException format:@"tracking failed"];
+    }];
+    AffirmPrepareAuthResult *result = [self prepareAuth];
+
+    XCTAssertEqual(result.status, AffirmPrepareAuthStatusPending);
+    XCTAssertEqualObjects([AffirmPrepareAuth codeChallengeForVerifier:[AffirmPrepareAuth consumeStoredCodeVerifier]], result.codeChallenge);
 }
 
 - (void)testConcurrentCallsShareOneChallenge

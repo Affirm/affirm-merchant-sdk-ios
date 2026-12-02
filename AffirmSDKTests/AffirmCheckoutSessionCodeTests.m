@@ -9,12 +9,14 @@
 #import "../AffirmSDK/AffirmCheckout.h"
 #import "../AffirmSDK/AffirmItem.h"
 #import "../AffirmSDK/AffirmPrepareAuth.h"
+#import "../AffirmSDK/AffirmConfiguration.h"
 
 static NSString *const RedirectURL = @"https://sandbox.affirm.com/products/checkout?checkout_ari=TEST";
 
 @interface AffirmPrepareAuth (SessionCodeTesting)
 + (nullable NSString *)consumeStoredCodeVerifier;
 + (NSString *)codeChallengeForVerifier:(NSString *)verifier;
++ (void)setTrackingHandler:(nullable void (^)(NSString *name, NSDictionary *parameters))handler;
 @end
 
 @interface AffirmCheckoutViewController (SessionCodeTesting)
@@ -44,6 +46,7 @@ static NSString *const RedirectURL = @"https://sandbox.affirm.com/products/check
 
 @interface AffirmCheckoutSessionCodeTests : XCTestCase
 @property (nonatomic, strong) SessionCodeTestDelegate *delegate;
+@property (nonatomic, strong) NSMutableArray<NSDictionary *> *decorationEvents;
 @end
 
 @implementation AffirmCheckoutSessionCodeTests
@@ -52,11 +55,20 @@ static NSString *const RedirectURL = @"https://sandbox.affirm.com/products/check
 {
     self.continueAfterFailure = NO;
     self.delegate = [SessionCodeTestDelegate new];
+    [[AffirmConfiguration sharedInstance] configureWithPublicKey:@"Y8CQXFF044903JC0" environment:AffirmEnvironmentSandbox];
     [AffirmPrepareAuth consumeStoredCodeVerifier];
+    NSMutableArray *decorationEvents = [NSMutableArray array];
+    self.decorationEvents = decorationEvents;
+    [AffirmPrepareAuth setTrackingHandler:^(NSString *name, NSDictionary *parameters) {
+        if ([name isEqualToString:@"Connected accounts checkout decorated"]) {
+            [decorationEvents addObject:parameters];
+        }
+    }];
 }
 
 - (void)tearDown
 {
+    [AffirmPrepareAuth setTrackingHandler:nil];
     [AffirmPrepareAuth consumeStoredCodeVerifier];
 }
 
@@ -126,6 +138,72 @@ static NSString *const RedirectURL = @"https://sandbox.affirm.com/products/check
     NSURL *redirect = [NSURL URLWithString:RedirectURL];
     XCTAssertEqualObjects([AffirmCheckoutViewController redirectURL:redirect addingSessionCode:nil], redirect);
     XCTAssertNotNil([AffirmPrepareAuth consumeStoredCodeVerifier], @"a checkout without a session code should not use up the verifier");
+}
+
+- (void)testTreatsAnEmptySessionCodeAsNoSessionCode
+{
+    [self prepareAuth];
+    NSURL *redirect = [NSURL URLWithString:RedirectURL];
+    XCTAssertEqualObjects([AffirmCheckoutViewController redirectURL:redirect addingSessionCode:@""], redirect);
+    XCTAssertNotNil([AffirmPrepareAuth consumeStoredCodeVerifier], @"an empty session code should not use up the verifier");
+}
+
+#pragma mark - Tracking
+
+- (void)testTracksADecoratedURL
+{
+    [self prepareAuth];
+    [AffirmCheckoutViewController redirectURL:[NSURL URLWithString:RedirectURL] addingSessionCode:@"auth_abc123"];
+
+    // checkout_ari is the redirect URL's last path component, as in the other checkout events.
+    NSArray *expected = @[@{@"decorated": @YES, @"checkout_ari": @"checkout"}];
+    XCTAssertEqualObjects(self.decorationEvents, expected);
+}
+
+- (void)testTracksAnUndecoratedURLWhenTheVerifierIsMissing
+{
+    [AffirmCheckoutViewController redirectURL:[NSURL URLWithString:RedirectURL] addingSessionCode:@"auth_abc123"];
+
+    NSArray *expected = @[@{@"decorated": @NO, @"checkout_ari": @"checkout"}];
+    XCTAssertEqualObjects(self.decorationEvents, expected);
+}
+
+- (void)testTracksNothingWithoutASessionCode
+{
+    [self prepareAuth];
+    [AffirmCheckoutViewController redirectURL:[NSURL URLWithString:RedirectURL] addingSessionCode:nil];
+    [AffirmCheckoutViewController redirectURL:[NSURL URLWithString:RedirectURL] addingSessionCode:@""];
+
+    XCTAssertEqual(self.decorationEvents.count, 0, @"a standard checkout is not a Connected Accounts checkout");
+}
+
+- (void)testReturnsTheDecoratedURLWhenTrackingFails
+{
+    [self prepareAuth];
+    [AffirmPrepareAuth setTrackingHandler:^(NSString *name, NSDictionary *parameters) {
+        [NSException raise:NSInternalInconsistencyException format:@"tracking failed"];
+    }];
+    NSURL *url = [AffirmCheckoutViewController redirectURL:[NSURL URLWithString:RedirectURL] addingSessionCode:@"auth_abc123"];
+
+    NSDictionary *query = [self queryOfURL:url];
+    XCTAssertEqualObjects(query[@"session_code"], @"auth_abc123");
+    XCTAssertNotNil(query[@"code_verifier"]);
+    XCTAssertEqualObjects(query[@"checkout_ari"], @"TEST");
+}
+
+- (void)testRegularCheckoutLoadsWhenTrackingFails
+{
+    [self prepareAuth];
+    [AffirmPrepareAuth setTrackingHandler:^(NSString *name, NSDictionary *parameters) {
+        [NSException raise:NSInternalInconsistencyException format:@"tracking failed"];
+    }];
+    SessionCodeTestCheckoutViewController *controller = [self loadedCheckoutWithVCN:NO sessionCode:@"auth_abc123"];
+
+    NSPredicate *loaded = [NSPredicate predicateWithBlock:^BOOL(WKWebView *webView, NSDictionary *bindings) {
+        return [webView.URL.absoluteString containsString:@"code_verifier="];
+    }];
+    [self waitForExpectations:@[[[XCTNSPredicateExpectation alloc] initWithPredicate:loaded object:controller.webView]] timeout:5];
+    XCTAssertEqualObjects([self queryOfURL:controller.webView.URL][@"session_code"], @"auth_abc123");
 }
 
 - (void)testEncodesTheSessionCodeSoItCannotBreakTheURL
