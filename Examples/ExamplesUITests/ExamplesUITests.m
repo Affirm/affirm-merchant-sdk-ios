@@ -164,6 +164,30 @@
     [self attachScreenshotNamed:@"table-2-after-scrolling"];
 }
 
+- (void)testConnectedAccountsDemo
+{
+    // Stays off the network: checkout is never started, and prepareAuth is local.
+    [self.app.buttons[@"Connected Accounts"] tap];
+    XCUIElement *manual = self.app.buttons[@"Manual"];
+    XCTAssertTrue([manual waitForExistenceWithTimeout:10]);
+    [manual tap];
+
+    [self.app.buttons[@"Checkout"] tap];
+    [self waitForStatus:@"Paste the session code"];
+
+    [self.app.buttons[@"Get code challenge"] tap];
+    [self waitForStatus:@"prepareAuth: code challenge"];
+    NSString *challenge = self.app.staticTexts[@"ca-code-challenge"].label;
+    XCTAssertEqual(challenge.length, 43, @"%@", challenge);
+
+    [self.app.buttons[@"Get code challenge"] tap];
+    XCTAssertEqualObjects(self.app.staticTexts[@"ca-code-challenge"].label, challenge, @"until a checkout uses it, the challenge stays the same");
+    [self attachScreenshotNamed:@"connected-accounts-manual"];
+
+    [self.app.buttons[@"Done"] tap];
+    XCTAssertTrue([self.app.buttons[@"Connected Accounts"] waitForExistenceWithTimeout:5]);
+}
+
 - (void)testVCNCheckout
 {
     [self clearCookies];

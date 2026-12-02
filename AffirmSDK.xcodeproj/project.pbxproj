@@ -87,6 +87,10 @@
 		DA7762A4223F975400FB2DB3 /* AffirmCreditCard.m in Sources */ = {isa = PBXBuildFile; fileRef = DA7762A1223F975400FB2DB3 /* AffirmCreditCard.m */; };
 		DAE186B322437D380088B34D /* AffirmCheckoutTest.m in Sources */ = {isa = PBXBuildFile; fileRef = DAE186B222437D380088B34D /* AffirmCheckoutTest.m */; };
 		C37A4E61D1C885D40E18B853 /* AffirmExpressCheckoutTests.m in Sources */ = {isa = PBXBuildFile; fileRef = DC8279D23F1263E9B99A34C9 /* AffirmExpressCheckoutTests.m */; };
+		F17A0B012C90000100A11F01 /* AffirmPrepareAuth.h in Headers */ = {isa = PBXBuildFile; fileRef = F17A0B032C90000100A11F01 /* AffirmPrepareAuth.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		F17A0B022C90000100A11F01 /* AffirmPrepareAuth.m in Sources */ = {isa = PBXBuildFile; fileRef = F17A0B042C90000100A11F01 /* AffirmPrepareAuth.m */; };
+		F17A0B052C90000100A11F01 /* AffirmPrepareAuthTests.m in Sources */ = {isa = PBXBuildFile; fileRef = F17A0B062C90000100A11F01 /* AffirmPrepareAuthTests.m */; };
+		F17A0B072C90000100A11F01 /* AffirmCheckoutSessionCodeTests.m in Sources */ = {isa = PBXBuildFile; fileRef = F17A0B082C90000100A11F01 /* AffirmCheckoutSessionCodeTests.m */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -176,6 +180,10 @@
 		DA7762A1223F975400FB2DB3 /* AffirmCreditCard.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AffirmCreditCard.m; sourceTree = "<group>"; };
 		DAE186B222437D380088B34D /* AffirmCheckoutTest.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AffirmCheckoutTest.m; sourceTree = "<group>"; };
 		DC8279D23F1263E9B99A34C9 /* AffirmExpressCheckoutTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AffirmExpressCheckoutTests.m; sourceTree = "<group>"; };
+		F17A0B032C90000100A11F01 /* AffirmPrepareAuth.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AffirmPrepareAuth.h; sourceTree = "<group>"; };
+		F17A0B042C90000100A11F01 /* AffirmPrepareAuth.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AffirmPrepareAuth.m; sourceTree = "<group>"; };
+		F17A0B062C90000100A11F01 /* AffirmPrepareAuthTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AffirmPrepareAuthTests.m; sourceTree = "<group>"; };
+		F17A0B082C90000100A11F01 /* AffirmCheckoutSessionCodeTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AffirmCheckoutSessionCodeTests.m; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -286,6 +294,8 @@
 				08C6E8ED251E14E000FFBE8F /* AffirmHowToViewController.m */,
 				08C6E8EE251E14E000FFBE8F /* AffirmHowToViewController.xib */,
 				57F8CD7C2BABCF7500CD9D9E /* PrivacyInfo.xcprivacy */,
+				F17A0B032C90000100A11F01 /* AffirmPrepareAuth.h */,
+				F17A0B042C90000100A11F01 /* AffirmPrepareAuth.m */,
 			);
 			path = AffirmSDK;
 			sourceTree = "<group>";
@@ -298,6 +308,8 @@
 				7944D9BD224212AE0040525E /* AffirmConfigurationTests.m */,
 				DAE186B222437D380088B34D /* AffirmCheckoutTest.m */,
 				DC8279D23F1263E9B99A34C9 /* AffirmExpressCheckoutTests.m */,
+				F17A0B062C90000100A11F01 /* AffirmPrepareAuthTests.m */,
+				F17A0B082C90000100A11F01 /* AffirmCheckoutSessionCodeTests.m */,
 				08FA5920222D08E5007E5E4E /* Info.plist */,
 			);
 			path = AffirmSDKTests;
@@ -343,6 +355,7 @@
 				08C4306C223B7C640009E045 /* AffirmRequest.h in Headers */,
 				08AF89FC251B20230011DE0A /* AffirmCardValidator.h in Headers */,
 				08613153251874510043DFEC /* AffirmEligibilityViewController.h in Headers */,
+				F17A0B012C90000100A11F01 /* AffirmPrepareAuth.h in Headers */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -477,6 +490,7 @@
 				DA7762A3223F975400FB2DB3 /* AffirmCreditCard.m in Sources */,
 				7965AB3422364E520063198F /* AffirmPromotionalButton.m in Sources */,
 				F17A0A042C90000100A11F01 /* AffirmPromoRendering.m in Sources */,
+				F17A0B022C90000100A11F01 /* AffirmPrepareAuth.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -488,6 +502,8 @@
 				08FA592E222D1176007E5E4E /* AffirmUtils.m in Sources */,
 				DAE186B322437D380088B34D /* AffirmCheckoutTest.m in Sources */,
 				C37A4E61D1C885D40E18B853 /* AffirmExpressCheckoutTests.m in Sources */,
+				F17A0B052C90000100A11F01 /* AffirmPrepareAuthTests.m in Sources */,
+				F17A0B072C90000100A11F01 /* AffirmCheckoutSessionCodeTests.m in Sources */,
 				08FA591F222D08E5007E5E4E /* AffirmSDKTests.m in Sources */,
 				F17A0A062C90000100A11F01 /* AffirmPromoRenderingTests.m in Sources */,
 				DA33DCF9223A30ED009D73CA /* AffirmItem.m in Sources */,

@@ -21,6 +21,14 @@
 #import "AffirmLogger.h"
 #import "AffirmConstants.h"
 #import "AffirmUtils.h"
+#import "AffirmPrepareAuth.h"
+
+@interface AffirmPrepareAuth ()
+
++ (nullable NSString *)consumeStoredCodeVerifier;
++ (void)trackEvent:(NSString *)name parameters:(NSDictionary *)parameters;
+
+@end
 
 @interface AffirmConfiguration ()
 
@@ -187,8 +195,30 @@ NS_SWIFT_NAME(init(delegate:checkout:creditCard:getReasonCodes:)) NS_DESIGNATED_
     }];
 }
 
++ (NSURL *)redirectURL:(NSURL *)redirectURL addingSessionCode:(nullable NSString *)sessionCode
+{
+    if (sessionCode.length == 0) {
+        return redirectURL;
+    }
+    NSURL *decoratedURL;
+    NSString *codeVerifier = [AffirmPrepareAuth consumeStoredCodeVerifier];
+    if (codeVerifier) {
+        NSURLComponents *components = [NSURLComponents componentsWithURL:redirectURL resolvingAgainstBaseURL:YES];
+        components.queryItems = [(components.queryItems ?: @[]) arrayByAddingObjectsFromArray:@[
+            [NSURLQueryItem queryItemWithName:@"session_code" value:sessionCode],
+            [NSURLQueryItem queryItemWithName:@"code_verifier" value:codeVerifier],
+        ]];
+        decoratedURL = components.URL;
+    }
+    [AffirmPrepareAuth trackEvent:@"Connected accounts checkout decorated"
+                       parameters:@{@"decorated": @(decoratedURL != nil),
+                                    @"checkout_ari": redirectURL.lastPathComponent ?: @""}];
+    return decoratedURL ?: redirectURL;
+}
+
 - (void)loadRedirectURL:(NSURL *)redirectURL
 {
+    redirectURL = [AffirmCheckoutViewController redirectURL:redirectURL addingSessionCode:self.sessionCode];
     if (_useVCN) {
         NSBundle *sdkBundle = [NSBundle resourceBundle];
         NSString *filePath = [sdkBundle pathForResource:@"vcn_checkout" ofType:@"html"];

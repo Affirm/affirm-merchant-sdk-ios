@@ -31,9 +31,13 @@
 		08A1B2C2222E45D600C7068D /* SceneDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = 08A1B2C1222E45D600C7068D /* SceneDelegate.m */; };
 		08A1B2C4222E45D600C7068D /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08A1B2C3222E45D600C7068D /* SceneDelegate.swift */; };
 		147BC66E9317C43C504F5012 /* RenderMigrationViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0983BAE6733ED83DA7961580 /* RenderMigrationViewController.swift */; };
+		F17A0C082C90000100A11F01 /* ConnectedAccountsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F17A0C072C90000100A11F01 /* ConnectedAccountsViewController.swift */; };
+		F17A0C0A2C90000100A11F01 /* MockMerchantBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = F17A0C092C90000100A11F01 /* MockMerchantBackend.swift */; };
 		29F9548912B7BADCC2485549 /* PromoTableViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9588E85A9E42E6BAA6E6713C /* PromoTableViewController.swift */; };
 		46281B108FE699EF409CF545 /* Pods_Examples.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FE33D4310D7CEBE4F3547984 /* Pods_Examples.framework */; };
 		5486FDC770E96A56F67DF51C /* RenderMigrationViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 150400106210245F1D9797AF /* RenderMigrationViewController.m */; };
+		F17A0C032C90000100A11F01 /* ConnectedAccountsViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = F17A0C022C90000100A11F01 /* ConnectedAccountsViewController.m */; };
+		F17A0C062C90000100A11F01 /* MockMerchantBackend.m in Sources */ = {isa = PBXBuildFile; fileRef = F17A0C052C90000100A11F01 /* MockMerchantBackend.m */; };
 		846D81EE1BA9E0582FF86C62 /* PromoFlagSimulator.m in Sources */ = {isa = PBXBuildFile; fileRef = 448B32F979F45A877F516432 /* PromoFlagSimulator.m */; };
 		CEB1E4D04CE013ED4CBFDBE2 /* PromoFlagSimulator.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECB413B6092266C7488CA61A /* PromoFlagSimulator.swift */; };
 		DE047A2AB2D4F4C96B7951B4 /* Pods_ExamplesSwift.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 490636410DEE2CAF8A198501 /* Pods_ExamplesSwift.framework */; };
@@ -82,7 +86,13 @@
 		08A1B2C1222E45D600C7068D /* SceneDelegate.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SceneDelegate.m; sourceTree = "<group>"; };
 		08A1B2C3222E45D600C7068D /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		0983BAE6733ED83DA7961580 /* RenderMigrationViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RenderMigrationViewController.swift; sourceTree = "<group>"; };
+		F17A0C072C90000100A11F01 /* ConnectedAccountsViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ConnectedAccountsViewController.swift; sourceTree = "<group>"; };
+		F17A0C092C90000100A11F01 /* MockMerchantBackend.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MockMerchantBackend.swift; sourceTree = "<group>"; };
 		150400106210245F1D9797AF /* RenderMigrationViewController.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = RenderMigrationViewController.m; sourceTree = "<group>"; };
+		F17A0C012C90000100A11F01 /* ConnectedAccountsViewController.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = ConnectedAccountsViewController.h; sourceTree = "<group>"; };
+		F17A0C022C90000100A11F01 /* ConnectedAccountsViewController.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = ConnectedAccountsViewController.m; sourceTree = "<group>"; };
+		F17A0C042C90000100A11F01 /* MockMerchantBackend.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = MockMerchantBackend.h; sourceTree = "<group>"; };
+		F17A0C052C90000100A11F01 /* MockMerchantBackend.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = MockMerchantBackend.m; sourceTree = "<group>"; };
 		2674BED8D62AA6DE25D06046 /* Pods-ExamplesSwift.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ExamplesSwift.debug.xcconfig"; path = "Target Support Files/Pods-ExamplesSwift/Pods-ExamplesSwift.debug.xcconfig"; sourceTree = "<group>"; };
 		42077A2F0647A33E6684C886 /* Pods-Examples.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Examples.debug.xcconfig"; path = "Target Support Files/Pods-Examples/Pods-Examples.debug.xcconfig"; sourceTree = "<group>"; };
 		448B32F979F45A877F516432 /* PromoFlagSimulator.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = PromoFlagSimulator.m; sourceTree = "<group>"; };
@@ -168,6 +178,10 @@
 				448B32F979F45A877F516432 /* PromoFlagSimulator.m */,
 				CCE9D55BE5678B0E62E5CF2B /* RenderMigrationViewController.h */,
 				150400106210245F1D9797AF /* RenderMigrationViewController.m */,
+				F17A0C012C90000100A11F01 /* ConnectedAccountsViewController.h */,
+				F17A0C022C90000100A11F01 /* ConnectedAccountsViewController.m */,
+				F17A0C042C90000100A11F01 /* MockMerchantBackend.h */,
+				F17A0C052C90000100A11F01 /* MockMerchantBackend.m */,
 				760876F8195C54A916CA1C08 /* PromoTableViewController.h */,
 				F536C81EEF46B100314D43A8 /* PromoTableViewController.m */,
 			);
@@ -208,6 +222,8 @@
 				0854F69E2251EB9A008807A6 /* Info.plist */,
 				ECB413B6092266C7488CA61A /* PromoFlagSimulator.swift */,
 				0983BAE6733ED83DA7961580 /* RenderMigrationViewController.swift */,
+				F17A0C072C90000100A11F01 /* ConnectedAccountsViewController.swift */,
+				F17A0C092C90000100A11F01 /* MockMerchantBackend.swift */,
 				9588E85A9E42E6BAA6E6713C /* PromoTableViewController.swift */,
 			);
 			path = ExamplesSwift;
@@ -471,6 +487,8 @@
 				08385F42225AFE580022FFA8 /* Button.m in Sources */,
 				846D81EE1BA9E0582FF86C62 /* PromoFlagSimulator.m in Sources */,
 				5486FDC770E96A56F67DF51C /* RenderMigrationViewController.m in Sources */,
+				F17A0C032C90000100A11F01 /* ConnectedAccountsViewController.m in Sources */,
+				F17A0C062C90000100A11F01 /* MockMerchantBackend.m in Sources */,
 				0532758FB487E321A6F1B0BD /* PromoTableViewController.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -494,6 +512,8 @@
 				08A1B2C4222E45D600C7068D /* SceneDelegate.swift in Sources */,
 				CEB1E4D04CE013ED4CBFDBE2 /* PromoFlagSimulator.swift in Sources */,
 				147BC66E9317C43C504F5012 /* RenderMigrationViewController.swift in Sources */,
+				F17A0C082C90000100A11F01 /* ConnectedAccountsViewController.swift in Sources */,
+				F17A0C0A2C90000100A11F01 /* MockMerchantBackend.swift in Sources */,
 				29F9548912B7BADCC2485549 /* PromoTableViewController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
