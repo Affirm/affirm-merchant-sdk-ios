@@ -190,17 +190,24 @@ requestMediaCapturePermissionForOrigin:(WKSecurityOrigin *)origin
 
 #pragma mark - Decision
 
-- (void)testDenialReason
+- (void)testDecision
 {
     NSURL *page = [NSURL URLWithString:@"https://uk.affirm.com/products/checkout"];
     NSDictionary *full = [self fullInfoDictionary];
+    NSString *reason = @"unset";
 
-    XCTAssertNil([AffirmMediaCapture denialReasonForOriginProtocol:@"https" pageURL:page type:WKMediaCaptureTypeCameraAndMicrophone infoDictionary:full]);
-    XCTAssertNotNil([AffirmMediaCapture denialReasonForOriginProtocol:@"http" pageURL:page type:WKMediaCaptureTypeCamera infoDictionary:full]);
-    XCTAssertNotNil([AffirmMediaCapture denialReasonForOriginProtocol:nil pageURL:page type:WKMediaCaptureTypeCamera infoDictionary:full]);
-    XCTAssertNotNil([AffirmMediaCapture denialReasonForOriginProtocol:@"https" pageURL:[NSURL URLWithString:@"https://www.affirm.com/"] type:WKMediaCaptureTypeCamera infoDictionary:full]);
-    XCTAssertNotNil([AffirmMediaCapture denialReasonForOriginProtocol:@"https" pageURL:nil type:WKMediaCaptureTypeCamera infoDictionary:full]);
-    NSString *reason = [AffirmMediaCapture denialReasonForOriginProtocol:@"https" pageURL:page type:WKMediaCaptureTypeMicrophone infoDictionary:@{AffirmCameraUsageDescriptionKey: @"Verify"}];
+    XCTAssertEqual([AffirmMediaCapture decisionForOriginProtocol:@"https" pageURL:page type:WKMediaCaptureTypeCameraAndMicrophone infoDictionary:full reason:&reason], WKPermissionDecisionGrant);
+    XCTAssertNil(reason);
+
+    XCTAssertEqual([AffirmMediaCapture decisionForOriginProtocol:@"http" pageURL:page type:WKMediaCaptureTypeCamera infoDictionary:full reason:&reason], WKPermissionDecisionPrompt);
+    XCTAssertNotNil(reason);
+    XCTAssertEqual([AffirmMediaCapture decisionForOriginProtocol:nil pageURL:page type:WKMediaCaptureTypeCamera infoDictionary:full reason:NULL], WKPermissionDecisionPrompt);
+    XCTAssertEqual([AffirmMediaCapture decisionForOriginProtocol:@"https" pageURL:[NSURL URLWithString:@"https://www.affirm.com/"] type:WKMediaCaptureTypeCamera infoDictionary:full reason:&reason], WKPermissionDecisionPrompt);
+    XCTAssertNotNil(reason);
+    XCTAssertEqual([AffirmMediaCapture decisionForOriginProtocol:@"https" pageURL:nil type:WKMediaCaptureTypeCamera infoDictionary:full reason:NULL], WKPermissionDecisionPrompt);
+    XCTAssertEqual([AffirmMediaCapture decisionForOriginProtocol:@"https" pageURL:[NSURL URLWithString:@"https://www.affirm.com/"] type:WKMediaCaptureTypeCamera infoDictionary:nil reason:NULL], WKPermissionDecisionPrompt, @"other pages keep WebKit's prompt even without usage descriptions");
+
+    XCTAssertEqual([AffirmMediaCapture decisionForOriginProtocol:@"https" pageURL:page type:WKMediaCaptureTypeMicrophone infoDictionary:@{AffirmCameraUsageDescriptionKey: @"Verify"} reason:&reason], WKPermissionDecisionDeny);
     XCTAssertTrue([reason containsString:AffirmMicrophoneUsageDescriptionKey], @"%@", reason);
 }
 
@@ -213,14 +220,14 @@ requestMediaCapturePermissionForOrigin:(WKSecurityOrigin *)origin
     }
 }
 
-- (void)testCheckoutDenies
+- (void)testCheckoutPromptsOutsideAllowedPages
 {
     [self stubMainBundleInfoDictionary:[self fullInfoDictionary]];
     AffirmCheckoutViewController *checkout = [self checkoutViewController];
-    XCTAssertEqual([self decisionOf:checkout originProtocol:@"http" pageURL:@"https://uk.affirm.com/checkout" type:WKMediaCaptureTypeCamera], WKPermissionDecisionDeny);
-    XCTAssertEqual([self decisionOf:checkout originProtocol:@"https" pageURL:@"http://uk.affirm.com/checkout" type:WKMediaCaptureTypeCamera], WKPermissionDecisionDeny);
-    XCTAssertEqual([self decisionOf:checkout originProtocol:@"https" pageURL:@"https://www.affirm.com/checkout" type:WKMediaCaptureTypeCamera], WKPermissionDecisionDeny);
-    XCTAssertEqual([self decisionOf:checkout originProtocol:@"https" pageURL:nil type:WKMediaCaptureTypeCamera], WKPermissionDecisionDeny);
+    XCTAssertEqual([self decisionOf:checkout originProtocol:@"http" pageURL:@"https://uk.affirm.com/checkout" type:WKMediaCaptureTypeCamera], WKPermissionDecisionPrompt);
+    XCTAssertEqual([self decisionOf:checkout originProtocol:@"https" pageURL:@"http://uk.affirm.com/checkout" type:WKMediaCaptureTypeCamera], WKPermissionDecisionPrompt);
+    XCTAssertEqual([self decisionOf:checkout originProtocol:@"https" pageURL:@"https://www.affirm.com/checkout" type:WKMediaCaptureTypeCamera], WKPermissionDecisionPrompt);
+    XCTAssertEqual([self decisionOf:checkout originProtocol:@"https" pageURL:nil type:WKMediaCaptureTypeCamera], WKPermissionDecisionPrompt);
 }
 
 - (void)testCheckoutDeniesWithoutUsageDescriptions
@@ -233,28 +240,32 @@ requestMediaCapturePermissionForOrigin:(WKSecurityOrigin *)origin
     XCTAssertEqual([self decisionOf:checkout originProtocol:@"https" pageURL:page type:WKMediaCaptureTypeCameraAndMicrophone], WKPermissionDecisionDeny);
 }
 
-- (void)testOtherWebViewsDeny
+- (void)testOtherWebViewsPrompt
 {
     [self stubMainBundleInfoDictionary:[self fullInfoDictionary]];
     for (AffirmBaseWebViewController *viewController in [self nonCheckoutViewControllers]) {
-        XCTAssertEqual([self decisionOf:viewController originProtocol:@"https" pageURL:@"https://uk.affirm.com/checkout" type:WKMediaCaptureTypeCameraAndMicrophone], WKPermissionDecisionDeny, @"%@", viewController.class);
+        XCTAssertEqual([self decisionOf:viewController originProtocol:@"https" pageURL:@"https://uk.affirm.com/checkout" type:WKMediaCaptureTypeCameraAndMicrophone], WKPermissionDecisionPrompt, @"%@", viewController.class);
     }
 }
 
 #pragma mark - Web view configuration
 
-- (void)testOnlyCheckoutAllowsInlineMediaPlayback
+- (void)testOnlyCheckoutPlaysMediaInlineWithoutATap
 {
     WKWebViewConfiguration *configuration = [WKWebViewConfiguration new];
     configuration.allowsInlineMediaPlayback = NO;
+    configuration.mediaTypesRequiringUserActionForPlayback = WKAudiovisualMediaTypeAll;
     [[self checkoutViewController] configureWebViewConfiguration:configuration];
     XCTAssertTrue(configuration.allowsInlineMediaPlayback);
+    XCTAssertEqual(configuration.mediaTypesRequiringUserActionForPlayback, WKAudiovisualMediaTypeNone);
 
     for (AffirmBaseWebViewController *viewController in [self nonCheckoutViewControllers]) {
         WKWebViewConfiguration *other = [WKWebViewConfiguration new];
         other.allowsInlineMediaPlayback = NO;
+        other.mediaTypesRequiringUserActionForPlayback = WKAudiovisualMediaTypeAll;
         [viewController configureWebViewConfiguration:other];
         XCTAssertFalse(other.allowsInlineMediaPlayback, @"%@", viewController.class);
+        XCTAssertEqual(other.mediaTypesRequiringUserActionForPlayback, WKAudiovisualMediaTypeAll, @"%@", viewController.class);
     }
 }
 

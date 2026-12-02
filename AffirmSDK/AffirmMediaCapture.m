@@ -57,22 +57,31 @@ NSArray<NSString *> *AFFIRM_MEDIA_CAPTURE_DOMAINS(void)
     return missing;
 }
 
-+ (nullable NSString *)denialReasonForOriginProtocol:(nullable NSString *)originProtocol
-                                             pageURL:(nullable NSURL *)pageURL
-                                                type:(WKMediaCaptureType)type
-                                      infoDictionary:(nullable NSDictionary<NSString *, id> *)infoDictionary
++ (WKPermissionDecision)decisionForOriginProtocol:(nullable NSString *)originProtocol
+                                          pageURL:(nullable NSURL *)pageURL
+                                             type:(WKMediaCaptureType)type
+                                   infoDictionary:(nullable NSDictionary<NSString *, id> *)infoDictionary
+                                           reason:(NSString * _Nullable * _Nullable)reason
 {
-    if (![originProtocol.lowercaseString isEqualToString:@"https"]) {
-        return @"Origin is not https";
-    }
-    if (![self isMediaCapturePage:pageURL]) {
-        return @"Page is not an allowed checkout page";
-    }
+    NSString *why;
+    WKPermissionDecision decision;
     NSArray<NSString *> *missing = [self missingUsageDescriptionsForType:type infoDictionary:infoDictionary];
-    if (missing.count > 0) {
-        return [NSString stringWithFormat:@"Info.plist is missing %@", [missing componentsJoinedByString:@", "]];
+    if (![originProtocol.lowercaseString isEqualToString:@"https"]) {
+        why = @"Origin is not https";
+        decision = WKPermissionDecisionPrompt;
+    } else if (![self isMediaCapturePage:pageURL]) {
+        why = @"Page is not an allowed checkout page";
+        decision = WKPermissionDecisionPrompt;
+    } else if (missing.count > 0) {
+        why = [NSString stringWithFormat:@"Info.plist is missing %@", [missing componentsJoinedByString:@", "]];
+        decision = WKPermissionDecisionDeny;
+    } else {
+        decision = WKPermissionDecisionGrant;
     }
-    return nil;
+    if (reason) {
+        *reason = why;
+    }
+    return decision;
 }
 
 @end

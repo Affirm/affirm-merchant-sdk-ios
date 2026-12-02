@@ -130,9 +130,9 @@ If you offer Affirm in the UK, add both usage descriptions to your app's `Info.p
 
 iOS shows its camera and microphone permission prompts the first time checkout asks for them. If the customer declines, the page is told the camera is unavailable and checkout handles it.
 
-The SDK only gives the camera and microphone to checkout, and only when the checkout page is served over https from `uk.affirm.com` or one of its subdomains. Promotional messaging, prequalification and other SDK pages are always denied.
+The SDK only grants the camera and microphone to checkout, and only when the checkout page is served over https from `uk.affirm.com` or one of its subdomains. On those pages, when a usage description is missing, the SDK denies the request and logs a warning that names the missing key; your app does not crash. Any other page, including promotional messaging and prequalification, works as before: WebKit asks the customer.
 
-If you only offer Affirm outside the UK, no change is needed. When a usage description is missing, the SDK denies the request and logs a warning that names the missing key; your app does not crash.
+If you only offer Affirm outside the UK, no change is needed.
 
 ### Express Checkout
 

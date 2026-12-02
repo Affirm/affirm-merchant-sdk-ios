@@ -246,6 +246,8 @@ NS_SWIFT_NAME(init(delegate:checkout:creditCard:getReasonCodes:)) NS_DESIGNATED_
 {
     [super configureWebViewConfiguration:configuration];
     configuration.allowsInlineMediaPlayback = YES;
+    // The identity verification page plays the camera preview without a tap.
+    configuration.mediaTypesRequiringUserActionForPlayback = WKAudiovisualMediaTypeNone;
 }
 
 #pragma mark - WKUIDelegate
@@ -253,24 +255,31 @@ NS_SWIFT_NAME(init(delegate:checkout:creditCard:getReasonCodes:)) NS_DESIGNATED_
 - (void)webView:(WKWebView *)webView requestMediaCapturePermissionForOrigin:(WKSecurityOrigin *)origin initiatedByFrame:(WKFrameInfo *)frame type:(WKMediaCaptureType)type decisionHandler:(void (^)(WKPermissionDecision))decisionHandler
 {
     NSDictionary *infoDictionary = [NSBundle mainBundle].infoDictionary;
-    NSString *reason = [AffirmMediaCapture denialReasonForOriginProtocol:origin.protocol
-                                                                 pageURL:webView.URL
-                                                                    type:type
-                                                          infoDictionary:infoDictionary];
+    NSString *reason;
+    WKPermissionDecision decision = [AffirmMediaCapture decisionForOriginProtocol:origin.protocol
+                                                                          pageURL:webView.URL
+                                                                             type:type
+                                                                   infoDictionary:infoDictionary
+                                                                           reason:&reason];
     NSString *originHost = origin.host ?: @"";
-    if (reason) {
-        NSArray<NSString *> *missing = [AffirmMediaCapture missingUsageDescriptionsForType:type infoDictionary:infoDictionary];
-        if (missing.count > 0 && [AffirmMediaCapture isMediaCapturePage:webView.URL]) {
+    switch (decision) {
+        case WKPermissionDecisionGrant:
+            [[AffirmLogger sharedInstance] logEvent:@"Checkout media capture granted"
+                                         parameters:@{@"origin_host": originHost}];
+            break;
+        case WKPermissionDecisionDeny: {
+            NSArray<NSString *> *missing = [AffirmMediaCapture missingUsageDescriptionsForType:type infoDictionary:infoDictionary];
             NSLog(@"[AffirmSDK] Checkout asked for the camera or microphone, but the app's Info.plist has no %@. Add it to let customers verify their identity in checkout.", [missing componentsJoinedByString:@" or "]);
+            [[AffirmLogger sharedInstance] logEvent:@"Checkout media capture denied"
+                                         parameters:@{@"origin_host": originHost, @"reason": reason ?: @""}];
+            break;
         }
-        [[AffirmLogger sharedInstance] logEvent:@"Checkout media capture denied"
-                                     parameters:@{@"origin_host": originHost, @"reason": reason}];
-        decisionHandler(WKPermissionDecisionDeny);
-        return;
+        default:
+            [[AffirmLogger sharedInstance] logEvent:@"Checkout media capture prompted"
+                                         parameters:@{@"origin_host": originHost, @"reason": reason ?: @""}];
+            break;
     }
-    [[AffirmLogger sharedInstance] logEvent:@"Checkout media capture granted"
-                                 parameters:@{@"origin_host": originHost}];
-    decisionHandler(WKPermissionDecisionGrant);
+    decisionHandler(decision);
 }
 
 - (WKWebView *)webView:(WKWebView *)webView createWebViewWithConfiguration:(WKWebViewConfiguration *)configuration forNavigationAction:(WKNavigationAction *)navigationAction windowFeatures:(WKWindowFeatures *)windowFeatures
