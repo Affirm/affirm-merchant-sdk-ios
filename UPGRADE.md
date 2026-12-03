@@ -3,22 +3,17 @@ How to upgrade?
 If you want to upgrade you sdk to the lastest, please check the following points:
 
 ## Version
-The latest version is `v5.0.41`, you can upgrade sdk by [CocoaPods](https://cocoapods.org/) and [Carthage](https://github.com/Carthage/Carthage).
-
-For example:
-
-if you use [CocoaPods](https://cocoapods.org/), please make sure you pod repo contains `v5.0.41`, you can use `pod search AffirmSDK` to check it. Otherwise, you should update pod repo before upgrade.
-
+The latest published version is `5.0.41`; use [Swift Package Manager](README.md#installation), a direct Git-tag CocoaPods dependency, or [Carthage](https://github.com/Carthage/Carthage).
 
 ## Fetch updated library
 
-If you already use specific sdk version in Podfile, please modify the line related to affirmSDK as follows:
+Swift Package Manager is recommended; see the [installation examples](README.md#installation). CocoaPods Trunk stopped accepting new podspecs by default on [December 2, 2026](https://blog.cocoapods.org/CocoaPods-Specs-Repo/). For CocoaPods, use a direct Git-tag dependency instead of the registry dependency:
 
-```
-pod 'AffirmSDK', '~> 5.0.41'
+```ruby
+pod 'AffirmSDK', :git => 'https://github.com/Affirm/affirm-merchant-sdk-ios.git', :tag => '5.0.41'
 ```
 
-Otherwise, just use `pod update AffirmSDK` in terminal to update AffirmSDK.
+Run `pod update AffirmSDK`. `pod repo update` does not publish or discover new versions after Trunk's read-only cutoff. Use the desired GitHub release tag in the dependency above.
 
 
 ## Unreleased: what changes for promotional messaging

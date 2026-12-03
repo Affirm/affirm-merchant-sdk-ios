@@ -1,0 +1,65 @@
+name: Validate Release Distribution
+
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [master]
+
+jobs:
+  spm-consumer:
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify release versions and SPM links
+        run: |
+          python3 - <<'PY'
+          import pathlib, plistlib, re
+          root = pathlib.Path('.')
+          version = re.search(r"s.version\s*=\s*'([^']+)'", (root / 'AffirmSDK.podspec').read_text()).group(1)
+          assert re.fullmatch(r'\d+\.\d+\.\d+', version), version
+          for name in ['AffirmSDK/Info.plist', 'AffirmSDK/AffirmSDK.bundle/Info.plist']:
+              with open(name, 'rb') as stream:
+                  info = plistlib.load(stream)
+              assert info['CFBundleShortVersionString'] == version, name
+              assert info['CFBundleVersion'] == version, name
+          for path in (root / 'SPM').rglob('*'):
+              if path.is_symlink():
+                  assert path.exists(), f'Broken SPM symlink: {path}'
+          print('Release version and SPM symlinks verified:', version)
+          PY
+      - name: Build a Swift Package Manager consumer for iOS
+        run: |
+          consumer="$RUNNER_TEMP/affirm-release-consumer"
+          mkdir -p "$consumer/Sources/ReleaseConsumer"
+          cd "$consumer"
+          cat > Package.swift <<EOF_MANIFEST
+          // swift-tools-version:5.5
+          import PackageDescription
+          let package = Package(
+              name: "ReleaseConsumer",
+              platforms: [.iOS(.v15)],
+              products: [.library(name: "ReleaseConsumer", targets: ["ReleaseConsumer"])],
+              dependencies: [.package(name: "AffirmSDKSource", path: "$GITHUB_WORKSPACE")],
+              targets: [.target(name: "ReleaseConsumer", dependencies: [
+                  .product(name: "AffirmSDK", package: "AffirmSDKSource")
+              ])]
+          )
+          EOF_MANIFEST
+          cat > Sources/ReleaseConsumer/Consumer.swift <<'EOF_SWIFT'
+          import AffirmSDK
+          public func configurationType() -> AnyClass { AffirmConfiguration.self }
+          EOF_SWIFT
+          xcodebuild -scheme ReleaseConsumer -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/affirm-release-consumer-build" \
+            CODE_SIGNING_ALLOWED=NO build
+      - name: Validate CocoaPods source distribution
+        run: |
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            # Downloads and builds the exact Git tag referenced by s.source.
+            pod spec lint "$GITHUB_WORKSPACE/AffirmSDK.podspec" --platforms=ios --allow-warnings
+          else
+            # The release tag does not exist while its PR is under review.
+            pod lib lint "$GITHUB_WORKSPACE/AffirmSDK.podspec" --platforms=ios --allow-warnings
+          fi

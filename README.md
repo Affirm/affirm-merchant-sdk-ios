@@ -1,32 +1,34 @@
 
 Affirm iOS SDK
 ==============
-[![CocoaPods](https://img.shields.io/badge/pod-v5.0.34-blue)](https://cocoapods.org/pods/AffirmSDK) [![Carthage compatible](https://img.shields.io/badge/Carthage-compatible-4BC51D.svg?style=flat)](https://github.com/Carthage/Carthage)
+[![Release](https://img.shields.io/github/v/release/Affirm/affirm-merchant-sdk-ios)](https://github.com/Affirm/affirm-merchant-sdk-ios/releases) [![Carthage compatible](https://img.shields.io/badge/Carthage-compatible-4BC51D.svg?style=flat)](https://github.com/Carthage/Carthage)
 
 The Affirm iOS SDK allows you to offer Affirm in your own app.
 
 Installation
 ============
 
-[CocoaPods](https://cocoapods.org/) and [Carthage](https://github.com/Carthage/Carthage) are the recommended methods for installing the Affirm SDK. 
+Swift Package Manager is the recommended installation method. Carthage and CocoaPods with an explicit Git tag are also supported.
 
 <strong> CocoaPods </strong>
 
 Add the following to your Podfile and run `pod install`
 ```ruby
-pod 'AffirmSDK'
+pod 'AffirmSDK', :git => 'https://github.com/Affirm/affirm-merchant-sdk-ios.git', :tag => '5.0.41'
 ```
+
+CocoaPods Trunk stopped accepting new versions on [December 2, 2026](https://blog.cocoapods.org/CocoaPods-Specs-Repo/). The Git-tag dependency above reads the podspec from this repository; an ordinary registry dependency remains on the versions already published to Trunk.
 
 <strong> Carthage </strong>
 
 Add the following to your Cartfile and follow the setup instructions [here](https://github.com/Carthage/Carthage#adding-frameworks-to-an-application).
 ```
-github "Affirm/affirm-merchant-sdk-ios"
+github "Affirm/affirm-merchant-sdk-ios" == 5.0.41
 ```
 
-<strong>Swift Package Manager<strong>
+<strong>Swift Package Manager</strong>
 
-From Xcode 11+ :
+From Xcode 13+ (Swift 5.5 or later):
 
 1. Select File > Swift Packages > Add Package Dependency. Enter `https://github.com/Affirm/affirm-merchant-sdk-ios` in the "Choose Package Repository" dialog.
 2. In the next page, specify the version resolving rule as "Up to Next Major" with "5.0.41".
