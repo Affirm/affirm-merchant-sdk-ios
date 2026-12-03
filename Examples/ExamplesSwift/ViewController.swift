@@ -92,6 +92,7 @@ class ViewController: UIViewController {
         addButton(title: "Buy with Affirm", action: #selector(checkout(sender:)))
         addButton(title: "Failed Checkout", action: #selector(showFailedCheckout(sender:)))
         addButton(title: "Express Checkout demo", action: #selector(showExpressCheckoutDemo))
+        addButton(title: "Checkout camera demo", action: #selector(showCheckoutCameraDemo))
         addButton(title: "VCN Checkout", action: #selector(vcnCheckout(sender:)))
         addButton(title: "Track Order Confirmation", action: #selector(trackOrderConfirmation(sender:)))
         addButton(title: "Clear Cookies", action: #selector(clearCookies(sender:)))
@@ -162,6 +163,10 @@ class ViewController: UIViewController {
         let amount = NSDecimalNumber(string: amountTextField.text)
         let viewController = ExpressCheckoutViewController(amount: amount == .notANumber ? NSDecimalNumber(string: "500") : amount)
         present(UINavigationController(rootViewController: viewController), animated: true)
+    }
+
+    @objc func showCheckoutCameraDemo() {
+        present(UINavigationController(rootViewController: CheckoutCameraViewController()), animated: true)
     }
 
     @objc func showPromoTableDemo() {
