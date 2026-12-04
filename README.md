@@ -1,38 +1,24 @@
 
 Affirm iOS SDK
 ==============
-[![CocoaPods](https://img.shields.io/badge/pod-v5.0.34-blue)](https://cocoapods.org/pods/AffirmSDK) [![Carthage compatible](https://img.shields.io/badge/Carthage-compatible-4BC51D.svg?style=flat)](https://github.com/Carthage/Carthage)
+[![Swift Package Manager](https://img.shields.io/badge/SPM-6.0.0-blue)](https://github.com/Affirm/affirm-merchant-sdk-ios/releases/tag/6.0.0) [![Carthage compatible](https://img.shields.io/badge/Carthage-compatible-4BC51D.svg?style=flat)](https://github.com/Carthage/Carthage)
 
 The Affirm iOS SDK allows you to offer Affirm in your own app.
 
 **Version 6.0.0 requires iOS 15.0 or later.**
 
+For migration requirements, see the [upgrade guide](UPGRADE.md).
+
 Installation
 ============
 
-[CocoaPods](https://cocoapods.org/) and [Carthage](https://github.com/Carthage/Carthage) are the recommended methods for installing the Affirm SDK. 
+[Swift Package Manager](https://www.swift.org/package-manager/) is the recommended installation method. CocoaPods users can install directly from a Git tag as described below.
 
-<strong> CocoaPods </strong>
+### Swift Package Manager (recommended)
 
-Add the following to your Podfile and run `pod install`
-```ruby
-pod 'AffirmSDK'
-```
-
-<strong> Carthage </strong>
-
-Add the following to your Cartfile and follow the setup instructions [here](https://github.com/Carthage/Carthage#adding-frameworks-to-an-application).
-```
-github "Affirm/affirm-merchant-sdk-ios"
-```
-
-<strong>Swift Package Manager<strong>
-
-From Xcode 11+ :
-
-1. Select File > Swift Packages > Add Package Dependency. Enter `https://github.com/Affirm/affirm-merchant-sdk-ios` in the "Choose Package Repository" dialog.
-2. In the next page, specify the version resolving rule as "Up to Next Major" with "6.0.0".
-3. After Xcode checked out the source and resolving the version, you can choose the "AffirmSDK" library and add it to your app target.
+1. In Xcode, select **File > Add Package Dependencies** and enter `https://github.com/Affirm/affirm-merchant-sdk-ios.git`.
+2. Select **Up to Next Major Version**, starting at **6.0.0**.
+3. Add the **AffirmSDK** library to your app target.
 
 For more info, read [Adding Package Dependencies to Your App](https://developer.apple.com/documentation/xcode/adding_package_dependencies_to_your_app) from Apple.
 
@@ -40,13 +26,35 @@ Alternatively, you can also add AffirmSDK to your `Package.swift` file:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/Affirm/affirm-merchant-sdk-ios", .upToNextMajor(from: "6.0.0"))
+    .package(url: "https://github.com/Affirm/affirm-merchant-sdk-ios.git", from: "6.0.0")
 ]
 ```
 
-<strong> Manual </strong>
+The version rule allows compatible 6.x updates. To adopt a new release, update the package dependency in Xcode, test your integration, and rebuild your app.
 
-Alternatively, if you do not want to use CocoaPods or Carthage, you may clone our [GitHub repository](https://github.com/Affirm/affirm-merchant-sdk-ios) and simply drag and drop the `AffirmSDK` folder into your XCode project.
+### CocoaPods (direct Git tag)
+
+Public CocoaPods Trunk no longer accepts ordinary new releases ([CocoaPods announcement](https://blog.cocoapods.org/CocoaPods-Specs-Repo/)). Version 6.0.0 is available from the Git tag, rather than from Trunk.
+
+Add this to your Podfile and run `pod install`:
+
+```ruby
+pod 'AffirmSDK', :git => 'https://github.com/Affirm/affirm-merchant-sdk-ios.git', :tag => '6.0.0'
+```
+
+If you already use `pod 'AffirmSDK'`, replace that declaration with the Git-tag declaration and run `pod update AffirmSDK`. For future releases, update `:tag` to the published version and run `pod update AffirmSDK` again.
+
+### Carthage
+
+Add the following to your Cartfile and follow the [Carthage setup instructions](https://github.com/Carthage/Carthage#adding-frameworks-to-an-application):
+
+```
+github "Affirm/affirm-merchant-sdk-ios" == 6.0.0
+```
+
+### Manual
+
+Check out the [6.0.0 tag](https://github.com/Affirm/affirm-merchant-sdk-ios/tree/6.0.0), then drag the `AffirmSDK` folder into your Xcode project.
 
 Usage Overview
 ==============
