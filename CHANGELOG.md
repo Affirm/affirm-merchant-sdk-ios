@@ -1,7 +1,8 @@
 # Affirm iOS SDK Changelog
 All notable changes to the SDK will be documented in this file.
 
-## Unreleased
+## Version 6.0.0 (December 3, 2026)
+- Fix the Swift package manifest tools version to 5.5, required by its iOS 15 platform declaration
 - Add `AffirmCheckout.accountLinkingId` to send `account_linking_id` for Connected Accounts
 - Add `AffirmPrepareAuth` to make the PKCE code challenge for a Connected Accounts accelerated checkout
 - Add `AffirmCheckoutViewController.sessionCode` to start a Connected Accounts accelerated checkout; without a session code (nil or empty) or a code verifier, checkout proceeds as usual
