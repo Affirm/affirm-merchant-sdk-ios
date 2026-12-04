@@ -1,27 +1,28 @@
 How to upgrade? 
 ====================
-If you want to upgrade you sdk to the lastest, please check the following points:
+To upgrade to version 6.0.0, review the installation and migration requirements below.
 
 ## Version
-The latest version is `v5.0.41`, you can upgrade sdk by [CocoaPods](https://cocoapods.org/) and [Carthage](https://github.com/Carthage/Carthage).
-
-For example:
-
-if you use [CocoaPods](https://cocoapods.org/), please make sure you pod repo contains `v5.0.41`, you can use `pod search AffirmSDK` to check it. Otherwise, you should update pod repo before upgrade.
-
+Version **6.0.0 requires iOS 15.0 or later**. Use [Swift Package Manager](README.md#swift-package-manager-recommended) as the primary installation method. Existing CocoaPods integrations can use the direct Git-tag option below.
 
 ## Fetch updated library
 
-If you already use specific sdk version in Podfile, please modify the line related to affirmSDK as follows:
+### Swift Package Manager
 
+In Xcode, add `https://github.com/Affirm/affirm-merchant-sdk-ios.git`, select **Up to Next Major Version** starting at **6.0.0**, and add **AffirmSDK** to your app target. If the package is already installed, update its version requirement to allow 6.0.0 and resolve the dependency again. See the [installation instructions](README.md#swift-package-manager-recommended).
+
+### CocoaPods
+
+Replace the existing `AffirmSDK` declaration in your Podfile with:
+
+```ruby
+pod 'AffirmSDK', :git => 'https://github.com/Affirm/affirm-merchant-sdk-ios.git', :tag => '6.0.0'
 ```
-pod 'AffirmSDK', '~> 5.0.41'
-```
 
-Otherwise, just use `pod update AffirmSDK` in terminal to update AffirmSDK.
+Run `pod update AffirmSDK`. Version 6.0.0 is distributed through Git rather than public CocoaPods Trunk; updating the Trunk specs repository or running `pod search AffirmSDK` will not make this version available. For subsequent releases, update `:tag` to the published version.
 
 
-## Unreleased: what changes for promotional messaging
+## Version 6.0.0: what changes for promotional messaging
 
 No API is removed or renamed, and existing code compiles unchanged. Check the following before you ship:
 
@@ -35,7 +36,9 @@ No API is removed or renamed, and existing code compiles unchanged. Check the fo
 - **`remoteCssURL` and `remoteFontURL` must be https or files in your app bundle.** The stylesheets, fonts and promo images must also load within 5 seconds. Otherwise the HTML promo fails and the button is hidden, because explicit HTML never falls back to native text.
 - **VoiceOver reads a promo as one button.** If your UI tests find promo text inside the web view, find the button by its accessibility label instead.
 
-## Make code changes against the new SDK API
+## Earlier SDK API migrations
+
+The following API migrations apply when upgrading from older SDK releases; they are not new changes introduced by 6.0.0.
 
 - `AffirmConfiguration` can be setup with simplified method. Current implementation is as follows:
   ```
@@ -82,5 +85,3 @@ No API is removed or renamed, and existing code compiles unchanged. Check the fo
 
 ## Rebuild and ship
 Rebuild you project, if there is no compile error and AffirmSDK work as you expected. **Congratulations!** you can ship it now.
-
-
