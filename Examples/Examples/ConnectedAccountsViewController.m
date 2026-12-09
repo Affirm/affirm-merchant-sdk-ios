@@ -7,6 +7,7 @@
 
 #import "ConnectedAccountsViewController.h"
 #import <AffirmSDK/AffirmSDK.h>
+#import <WebKit/WebKit.h>
 #import "MockMerchantBackend.h"
 
 typedef NS_ENUM(NSInteger, ConnectedAccountsServer) {
@@ -24,6 +25,7 @@ typedef NS_ENUM(NSInteger, ConnectedAccountsServer) {
 @property (nonatomic, copy) NSString *originalLocale, *originalCountryCode, *originalCurrency;
 @property (nonatomic, copy, nullable) NSString *originalMerchantName;
 
+@property (nonatomic, strong) UIScrollView *scrollView;
 @property (nonatomic, strong) UIStackView *stackView;
 @property (nonatomic, strong) UITextField *publicKeyField;
 @property (nonatomic, strong) UITextField *accountLinkingIdField;
@@ -96,6 +98,7 @@ typedef NS_ENUM(NSInteger, ConnectedAccountsServer) {
     scrollView.translatesAutoresizingMaskIntoConstraints = NO;
     scrollView.keyboardDismissMode = UIScrollViewKeyboardDismissModeOnDrag;
     [self.view addSubview:scrollView];
+    self.scrollView = scrollView;
 
     UIStackView *stackView = [UIStackView new];
     stackView.axis = UILayoutConstraintAxisVertical;
@@ -124,7 +127,7 @@ typedef NS_ENUM(NSInteger, ConnectedAccountsServer) {
     self.publicKeyField = [self addTextFieldWithPlaceholder:@"Merchant public key" identifier:@"ca-public-key" to:self.stackView];
     self.publicKeyField.text = self.originalPublicKey;
     self.accountLinkingIdField = [self addTextFieldWithPlaceholder:@"Account linking ID (your stable customer ID)" identifier:@"ca-account-linking-id" to:self.stackView];
-    self.accountLinkingIdField.text = @"demo_customer_1";
+    self.accountLinkingIdField.text = @"test-account-linking-id";
 
     [self addHeader:@"Merchant server"
                note:@"The mock server returns fake session codes that Affirm rejects, so checkout still asks the customer to sign in. To test acceleration, choose Manual and paste a real session code."
@@ -161,11 +164,17 @@ typedef NS_ENUM(NSInteger, ConnectedAccountsServer) {
     [self.stackView addArrangedSubview:[self buttonWithTitle:@"Checkout" action:@selector(checkout)]];
     [self.stackView addArrangedSubview:[self buttonWithTitle:@"VCN checkout" action:@selector(vcnCheckout)]];
 
-    [self addHeader:@"Steps" note:@"What the demo and the merchant server did, newest last." to:self.stackView];
+    [self addHeader:@"Sign out"
+               note:@"Removes USER_ARI_SIGNED_COOKIE and session so the next checkout is signed out. Use this between the first and second checkout in the Connected Accounts testing guide."
+                 to:self.stackView];
+    [self.stackView addArrangedSubview:[self buttonWithTitle:@"Clear sessions & cookies" action:@selector(clearAffirmCookies)]];
+
+    [self addHeader:@"Steps" note:@"In-app log of each step. Also printed to the Xcode console as [Connected Accounts]." to:self.stackView];
     [self.stackView addArrangedSubview:[self buttonWithTitle:@"Copy log" action:@selector(copyLog)]];
-    self.logLabel = [self labelWithText:@"" style:UIFontTextStyleCaption1];
+    self.logLabel = [self labelWithText:@"(empty)" style:UIFontTextStyleCaption1];
     self.logLabel.font = [UIFont monospacedSystemFontOfSize:11 weight:UIFontWeightRegular];
-    self.logLabel.textColor = [UIColor secondaryLabelColor];
+    self.logLabel.textColor = [UIColor labelColor];
+    self.logLabel.backgroundColor = [UIColor secondarySystemBackgroundColor];
     self.logLabel.accessibilityIdentifier = @"ca-log";
     [self.stackView addArrangedSubview:self.logLabel];
 }
@@ -221,7 +230,15 @@ typedef NS_ENUM(NSInteger, ConnectedAccountsServer) {
 - (void)log:(NSString *)message
 {
     NSString *line = [NSString stringWithFormat:@"%@  %@", [self.timeFormatter stringFromDate:[NSDate date]], message];
-    self.logLabel.text = self.logLabel.text.length > 0 ? [self.logLabel.text stringByAppendingFormat:@"\n%@", line] : line;
+    NSLog(@"[Connected Accounts] %@", message);
+    if (self.logLabel.text.length == 0 || [self.logLabel.text isEqualToString:@"(empty)"]) {
+        self.logLabel.text = line;
+    } else {
+        self.logLabel.text = [self.logLabel.text stringByAppendingFormat:@"\n%@", line];
+    }
+    [self.view layoutIfNeeded];
+    CGRect rect = [self.logLabel convertRect:self.logLabel.bounds toView:self.scrollView];
+    [self.scrollView scrollRectToVisible:CGRectInset(rect, 0, -20) animated:YES];
 }
 
 - (void)copyLog
@@ -243,6 +260,60 @@ typedef NS_ENUM(NSInteger, ConnectedAccountsServer) {
 - (void)copyCodeChallenge
 {
     UIPasteboard.generalPasteboard.string = self.codeChallengeLabel.text;
+}
+
+- (NSString *)describeCookie:(NSHTTPCookie *)cookie
+{
+    return [NSString stringWithFormat:@"%@ domain=%@ path=%@", cookie.name, cookie.domain, cookie.path];
+}
+
+- (void)clearAffirmCookies
+{
+    // Testing guide: remove USER_ARI_SIGNED_COOKIE and session so the user is not signed in.
+    NSSet<NSString *> *names = [NSSet setWithObjects:@"USER_ARI_SIGNED_COOKIE", @"session", nil];
+    NSMutableArray<NSString *> *removed = [NSMutableArray array];
+
+    [self log:@"Clearing cookies USER_ARI_SIGNED_COOKIE and session…"];
+    for (NSHTTPCookie *cookie in NSHTTPCookieStorage.sharedHTTPCookieStorage.cookies) {
+        if ([names containsObject:cookie.name]) {
+            NSString *line = [self describeCookie:cookie];
+            [NSHTTPCookieStorage.sharedHTTPCookieStorage deleteCookie:cookie];
+            [removed addObject:[@"NSHTTPCookieStorage: " stringByAppendingString:line]];
+            [self log:[@"Deleted " stringByAppendingString:removed.lastObject]];
+        }
+    }
+
+    WKHTTPCookieStore *store = [WKWebsiteDataStore defaultDataStore].httpCookieStore;
+    [store getAllCookies:^(NSArray<NSHTTPCookie *> *cookies) {
+        dispatch_group_t group = dispatch_group_create();
+        for (NSHTTPCookie *cookie in cookies) {
+            if (![names containsObject:cookie.name]) {
+                continue;
+            }
+            NSString *line = [self describeCookie:cookie];
+            dispatch_group_enter(group);
+            [store deleteCookie:cookie completionHandler:^{
+                dispatch_async(dispatch_get_main_queue(), ^{
+                    [removed addObject:[@"WKHTTPCookieStore: " stringByAppendingString:line]];
+                    [self log:[@"Deleted " stringByAppendingString:removed.lastObject]];
+                    dispatch_group_leave(group);
+                });
+            }];
+        }
+        dispatch_group_notify(group, dispatch_get_main_queue(), ^{
+            NSString *summary = removed.count > 0
+                ? [removed componentsJoinedByString:@"\n"]
+                : @"No USER_ARI_SIGNED_COOKIE or session cookies were present.";
+            [self log:removed.count > 0
+                 ? [NSString stringWithFormat:@"Finished clearing cookies (%lu deleted)", (unsigned long)removed.count]
+                 : @"Finished clearing cookies (none found)"];
+            UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Cookies cleared"
+                                                                           message:summary
+                                                                    preferredStyle:UIAlertControllerStyleAlert];
+            [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
+            [self presentViewController:alert animated:YES completion:nil];
+        });
+    }];
 }
 
 - (void)checkout

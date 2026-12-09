@@ -6,6 +6,7 @@
 //
 
 import UIKit
+import WebKit
 import AffirmSDK
 
 /// Connected Accounts: prepareAuth, the merchant server's session code exchange, then a checkout with the
@@ -36,6 +37,7 @@ final class ConnectedAccountsViewController: UIViewController {
     private let originalCurrency = AffirmConfiguration.shared.currency
     private let originalMerchantName = AffirmConfiguration.shared.merchantName
 
+    private let scrollView = UIScrollView()
     private let stackView = UIStackView()
     private var publicKeyField: UITextField!
     private var accountLinkingIdField: UITextField!
@@ -89,7 +91,6 @@ final class ConnectedAccountsViewController: UIViewController {
     // MARK: - Layout
 
     private func buildLayout() {
-        let scrollView = UIScrollView()
         scrollView.translatesAutoresizingMaskIntoConstraints = false
         scrollView.keyboardDismissMode = .onDrag
         view.addSubview(scrollView)
@@ -152,11 +153,17 @@ final class ConnectedAccountsViewController: UIViewController {
         stackView.addArrangedSubview(button("Checkout", action: #selector(startCheckoutTapped)))
         stackView.addArrangedSubview(button("VCN checkout", action: #selector(startVCNCheckoutTapped)))
 
-        addHeader("Steps", note: "What the demo and the merchant server did, newest last.", to: stackView)
+        addHeader("Sign out",
+                  note: "Removes USER_ARI_SIGNED_COOKIE and session so the next checkout is signed out. Use this between the first and second checkout in the Connected Accounts testing guide.",
+                  to: stackView)
+        stackView.addArrangedSubview(button("Clear sessions & cookies", action: #selector(clearAffirmCookies)))
+
+        addHeader("Steps", note: "In-app log of each step. Also printed to the Xcode console as [Connected Accounts].", to: stackView)
         stackView.addArrangedSubview(button("Copy log", action: #selector(copyLog)))
-        logLabel = label("", style: .caption1)
+        logLabel = label("(empty)", style: .caption1)
         logLabel.font = .monospacedSystemFont(ofSize: 11, weight: .regular)
-        logLabel.textColor = .secondaryLabel
+        logLabel.textColor = .label
+        logLabel.backgroundColor = .secondarySystemBackground
         logLabel.accessibilityIdentifier = "ca-log"
         stackView.addArrangedSubview(logLabel)
     }
@@ -206,7 +213,15 @@ final class ConnectedAccountsViewController: UIViewController {
 
     private func log(_ message: String) {
         let line = "\(timeFormatter.string(from: Date()))  \(message)"
-        logLabel.text = logLabel.text?.isEmpty == false ? logLabel.text! + "\n" + line : line
+        print("[Connected Accounts] \(message)")
+        if logLabel.text == nil || logLabel.text?.isEmpty == true || logLabel.text == "(empty)" {
+            logLabel.text = line
+        } else {
+            logLabel.text! += "\n" + line
+        }
+        view.layoutIfNeeded()
+        let rect = logLabel.convert(logLabel.bounds, to: scrollView).insetBy(dx: 0, dy: -20)
+        scrollView.scrollRectToVisible(rect, animated: true)
     }
 
     @objc private func copyLog() {
@@ -225,6 +240,51 @@ final class ConnectedAccountsViewController: UIViewController {
 
     @objc private func copyCodeChallenge() {
         UIPasteboard.general.string = codeChallengeLabel.text
+    }
+
+    private func describe(_ cookie: HTTPCookie) -> String {
+        "\(cookie.name) domain=\(cookie.domain) path=\(cookie.path)"
+    }
+
+    @objc private func clearAffirmCookies() {
+        // Testing guide: remove USER_ARI_SIGNED_COOKIE and session so the user is not signed in.
+        let names: Set = ["USER_ARI_SIGNED_COOKIE", "session"]
+        var removed: [String] = []
+
+        log("Clearing cookies USER_ARI_SIGNED_COOKIE and session…")
+        for cookie in HTTPCookieStorage.shared.cookies ?? [] where names.contains(cookie.name) {
+            let line = "NSHTTPCookieStorage: \(describe(cookie))"
+            HTTPCookieStorage.shared.deleteCookie(cookie)
+            removed.append(line)
+            log("Deleted \(line)")
+        }
+
+        let store = WKWebsiteDataStore.default().httpCookieStore
+        store.getAllCookies { cookies in
+            let group = DispatchGroup()
+            for cookie in cookies where names.contains(cookie.name) {
+                let line = "WKHTTPCookieStore: \(self.describe(cookie))"
+                group.enter()
+                store.delete(cookie) {
+                    DispatchQueue.main.async {
+                        removed.append(line)
+                        self.log("Deleted \(line)")
+                        group.leave()
+                    }
+                }
+            }
+            group.notify(queue: .main) {
+                let summary = removed.isEmpty
+                    ? "No USER_ARI_SIGNED_COOKIE or session cookies were present."
+                    : removed.joined(separator: "\n")
+                self.log(removed.isEmpty
+                         ? "Finished clearing cookies (none found)"
+                         : "Finished clearing cookies (\(removed.count) deleted)")
+                let alert = UIAlertController(title: "Cookies cleared", message: summary, preferredStyle: .alert)
+                alert.addAction(UIAlertAction(title: "OK", style: .default))
+                self.present(alert, animated: true)
+            }
+        }
     }
 
     @objc private func startCheckoutTapped() {
