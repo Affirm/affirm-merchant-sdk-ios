@@ -172,8 +172,7 @@
     XCTAssertTrue([getChallenge waitForExistenceWithTimeout:10]);
 
     [self.app.buttons[@"Copy"] tap];
-    XCTAssertTrue([self.app.buttons[@"No challenge"] waitForExistenceWithTimeout:2], @"Copy without a challenge says so");
-    XCTAssertTrue([self.app.buttons[@"Copy"] waitForExistenceWithTimeout:3]);
+    [self waitForStatus:@"Nothing to copy: get a code challenge first"];
 
     [getChallenge tap];
     [self waitForStatus:@"prepareAuth: code challenge"];
@@ -184,7 +183,6 @@
     XCTAssertEqualObjects(self.app.staticTexts[@"ca-code-challenge"].label, challenge, @"until a checkout uses it, the challenge stays the same");
 
     [self.app.buttons[@"Copy"] tap];
-    XCTAssertTrue([self.app.buttons[@"Copied"] waitForExistenceWithTimeout:2], @"Copy confirms the copy");
     [self waitForStatus:@"Copied the code challenge"];
     [self attachScreenshotNamed:@"connected-accounts"];
 
