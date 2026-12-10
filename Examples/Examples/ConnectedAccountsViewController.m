@@ -8,18 +8,11 @@
 #import "ConnectedAccountsViewController.h"
 #import <AffirmSDK/AffirmSDK.h>
 #import <WebKit/WebKit.h>
-#import "MockMerchantBackend.h"
 
-typedef NS_ENUM(NSInteger, ConnectedAccountsServer) {
-    ConnectedAccountsServerLinked,
-    ConnectedAccountsServerNotLinked,
-    ConnectedAccountsServerTokenRejected,
-    ConnectedAccountsServerManual,
-};
+static NSString *const ConnectedAccountsNoChallenge = @"No code challenge yet";
 
 @interface ConnectedAccountsViewController () <AffirmCheckoutDelegate>
 
-@property (nonatomic, strong) MockMerchantBackend *backend;
 @property (nonatomic, copy) NSString *originalPublicKey;
 @property (nonatomic) AffirmEnvironment originalEnvironment;
 @property (nonatomic, copy) NSString *originalLocale, *originalCountryCode, *originalCurrency;
@@ -29,8 +22,6 @@ typedef NS_ENUM(NSInteger, ConnectedAccountsServer) {
 @property (nonatomic, strong) UIStackView *stackView;
 @property (nonatomic, strong) UITextField *publicKeyField;
 @property (nonatomic, strong) UITextField *accountLinkingIdField;
-@property (nonatomic, strong) UISegmentedControl *serverControl;
-@property (nonatomic, strong) UIStackView *manualSection;
 @property (nonatomic, strong) UILabel *codeChallengeLabel;
 @property (nonatomic, strong) UITextField *sessionCodeField;
 @property (nonatomic, strong) UILabel *errorLabel;
@@ -45,7 +36,6 @@ typedef NS_ENUM(NSInteger, ConnectedAccountsServer) {
 {
     if (self = [super initWithNibName:nibNameOrNil bundle:nibBundleOrNil]) {
         self.title = @"Connected Accounts";
-        _backend = [MockMerchantBackend new];
         AffirmConfiguration *configuration = [AffirmConfiguration sharedInstance];
         _originalPublicKey = [configuration.publicKey copy];
         _originalEnvironment = configuration.environment;
@@ -67,14 +57,12 @@ typedef NS_ENUM(NSInteger, ConnectedAccountsServer) {
                                                                                            target:self
                                                                                            action:@selector(close)];
     [self buildLayout];
-    [self updateManualSection];
 }
 
 - (void)viewWillDisappear:(BOOL)animated
 {
     [super viewWillDisappear:animated];
     if (self.isBeingDismissed || self.navigationController.isBeingDismissed) {
-        [self.backend cancel];
         // Leave the rest of the example app with its configured merchant.
         [[AffirmConfiguration sharedInstance] configureWithPublicKey:self.originalPublicKey
                                                          environment:self.originalEnvironment
@@ -129,33 +117,20 @@ typedef NS_ENUM(NSInteger, ConnectedAccountsServer) {
     self.accountLinkingIdField = [self addTextFieldWithPlaceholder:@"Account linking ID (your stable customer ID)" identifier:@"ca-account-linking-id" to:self.stackView];
     self.accountLinkingIdField.text = @"test-account-linking-id";
 
-    [self addHeader:@"Merchant server"
-               note:@"The mock server returns fake session codes that Affirm rejects, so checkout still asks the customer to sign in. To test acceleration, choose Manual and paste a real session code."
+    [self addHeader:@"Session code"
+               note:@"Get a code challenge and have your server exchange it, with the customer's refresh token, for a session code (POST /api/pba/v1/oauth/token, then POST /api/pba/v1/oauth/session). Paste the code and start checkout within 60 seconds. The session code only works with this challenge, and only once. Leave it empty for a standard checkout, which is also what links a new customer."
                  to:self.stackView];
-    self.serverControl = [[UISegmentedControl alloc] initWithItems:@[@"Linked", @"Not linked", @"Token rejected", @"Manual"]];
-    self.serverControl.selectedSegmentIndex = ConnectedAccountsServerLinked;
-    self.serverControl.apportionsSegmentWidthsByContent = YES;
-    [self.serverControl addTarget:self action:@selector(updateManualSection) forControlEvents:UIControlEventValueChanged];
-    [self.stackView addArrangedSubview:self.serverControl];
-
-    self.manualSection = [UIStackView new];
-    self.manualSection.axis = UILayoutConstraintAxisVertical;
-    self.manualSection.spacing = 8;
-    [self addHeader:@"Manual"
-               note:@"Get a code challenge and have your server exchange it for a session code (POST /api/pba/v1/oauth/session). Paste the code and start checkout within 60 seconds. The session code only works with this challenge, and only once."
-                 to:self.manualSection];
-    self.codeChallengeLabel = [self labelWithText:@"No code challenge yet" style:UIFontTextStyleFootnote];
+    self.codeChallengeLabel = [self labelWithText:ConnectedAccountsNoChallenge style:UIFontTextStyleFootnote];
     self.codeChallengeLabel.font = [UIFont monospacedSystemFontOfSize:12 weight:UIFontWeightRegular];
     self.codeChallengeLabel.accessibilityIdentifier = @"ca-code-challenge";
-    [self.manualSection addArrangedSubview:self.codeChallengeLabel];
+    [self.stackView addArrangedSubview:self.codeChallengeLabel];
     UIStackView *challengeButtons = [[UIStackView alloc] initWithArrangedSubviews:@[
         [self buttonWithTitle:@"Get code challenge" action:@selector(showCodeChallenge)],
-        [self buttonWithTitle:@"Copy" action:@selector(copyCodeChallenge)],
+        [self buttonWithTitle:@"Copy" action:@selector(copyCodeChallenge:)],
     ]];
     challengeButtons.distribution = UIStackViewDistributionFillEqually;
-    [self.manualSection addArrangedSubview:challengeButtons];
-    self.sessionCodeField = [self addTextFieldWithPlaceholder:@"Session code" identifier:@"ca-session-code" to:self.manualSection];
-    [self.stackView addArrangedSubview:self.manualSection];
+    [self.stackView addArrangedSubview:challengeButtons];
+    self.sessionCodeField = [self addTextFieldWithPlaceholder:@"Session code (optional)" identifier:@"ca-session-code" to:self.stackView];
 
     self.errorLabel = [self labelWithText:@"" style:UIFontTextStyleFootnote];
     self.errorLabel.textColor = [UIColor systemRedColor];
@@ -165,12 +140,12 @@ typedef NS_ENUM(NSInteger, ConnectedAccountsServer) {
     [self.stackView addArrangedSubview:[self buttonWithTitle:@"VCN checkout" action:@selector(vcnCheckout)]];
 
     [self addHeader:@"Sign out"
-               note:@"Removes USER_ARI_SIGNED_COOKIE, session, and PARTITIONED_USER_SESSION so the next checkout is signed out. Use this between the first and second checkout in the Connected Accounts testing guide."
+               note:@"Removes USER_ARI_SIGNED_COOKIE, session, and PARTITIONED_USER_SESSION so the next checkout is signed out. Use this between linking a customer and the accelerated checkout."
                to:self.stackView];
     [self.stackView addArrangedSubview:[self buttonWithTitle:@"Clear sessions & cookies" action:@selector(clearAffirmCookies)]];
 
     [self addHeader:@"Steps" note:@"In-app log of each step. Also printed to the Xcode console as [Connected Accounts]." to:self.stackView];
-    [self.stackView addArrangedSubview:[self buttonWithTitle:@"Copy log" action:@selector(copyLog)]];
+    [self.stackView addArrangedSubview:[self buttonWithTitle:@"Copy log" action:@selector(copyLog:)]];
     self.logLabel = [self labelWithText:@"(empty)" style:UIFontTextStyleCaption1];
     self.logLabel.font = [UIFont monospacedSystemFontOfSize:11 weight:UIFontWeightRegular];
     self.logLabel.textColor = [UIColor labelColor];
@@ -220,11 +195,6 @@ typedef NS_ENUM(NSInteger, ConnectedAccountsServer) {
     return button;
 }
 
-- (void)updateManualSection
-{
-    self.manualSection.hidden = self.serverControl.selectedSegmentIndex != ConnectedAccountsServerManual;
-}
-
 #pragma mark - Log
 
 - (void)log:(NSString *)message
@@ -241,9 +211,10 @@ typedef NS_ENUM(NSInteger, ConnectedAccountsServer) {
     [self.scrollView scrollRectToVisible:CGRectInset(rect, 0, -20) animated:YES];
 }
 
-- (void)copyLog
+- (void)copyLog:(UIButton *)sender
 {
     UIPasteboard.generalPasteboard.string = self.logLabel.text;
+    [self flashTitle:@"Copied" onButton:sender restoring:@"Copy log"];
 }
 
 #pragma mark - Actions
@@ -252,14 +223,31 @@ typedef NS_ENUM(NSInteger, ConnectedAccountsServer) {
 {
     [self applyMerchantFromFields];
     [AffirmPrepareAuth prepareAuthWithCompletion:^(AffirmPrepareAuthResult *result) {
-        self.codeChallengeLabel.text = result.codeChallenge ?: @"No code challenge yet";
+        self.codeChallengeLabel.text = result.codeChallenge ?: ConnectedAccountsNoChallenge;
         [self log:result.codeChallenge ? [@"prepareAuth: code challenge " stringByAppendingString:result.codeChallenge] : @"prepareAuth: unavailable"];
     }];
 }
 
-- (void)copyCodeChallenge
+- (void)copyCodeChallenge:(UIButton *)sender
 {
-    UIPasteboard.generalPasteboard.string = self.codeChallengeLabel.text;
+    NSString *challenge = self.codeChallengeLabel.text;
+    if ([challenge isEqualToString:ConnectedAccountsNoChallenge]) {
+        [self log:@"Nothing to copy: get a code challenge first"];
+        [self flashTitle:@"No challenge" onButton:sender restoring:@"Copy"];
+        return;
+    }
+    UIPasteboard.generalPasteboard.string = challenge;
+    [self log:@"Copied the code challenge"];
+    [self flashTitle:@"Copied" onButton:sender restoring:@"Copy"];
+}
+
+- (void)flashTitle:(NSString *)title onButton:(UIButton *)button restoring:(NSString *)originalTitle
+{
+    [button setTitle:title forState:UIControlStateNormal];
+    __weak UIButton *weakButton = button;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        [weakButton setTitle:originalTitle forState:UIControlStateNormal];
+    });
 }
 
 - (NSString *)describeCookie:(NSHTTPCookie *)cookie
@@ -269,7 +257,7 @@ typedef NS_ENUM(NSInteger, ConnectedAccountsServer) {
 
 - (void)clearAffirmCookies
 {
-    // Testing guide: remove USER_ARI_SIGNED_COOKIE, session, and PARTITIONED_USER_SESSION so the user is not signed in.
+    // Affirm keeps the customer signed in with these cookies.
     NSSet<NSString *> *names = [NSSet setWithObjects:@"USER_ARI_SIGNED_COOKIE", @"session", @"PARTITIONED_USER_SESSION", nil];
     NSMutableArray<NSString *> *removed = [NSMutableArray array];
 
@@ -351,8 +339,7 @@ typedef NS_ENUM(NSInteger, ConnectedAccountsServer) {
 {
     NSString *publicKey = [self trimmedTextOf:self.publicKeyField];
     NSString *accountLinkingId = [self trimmedTextOf:self.accountLinkingIdField];
-    NSString *manualSessionCode = [self trimmedTextOf:self.sessionCodeField];
-    BOOL manual = self.serverControl.selectedSegmentIndex == ConnectedAccountsServerManual;
+    NSString *sessionCode = [self trimmedTextOf:self.sessionCodeField];
     if (publicKey.length == 0) {
         [self showError:@"Enter a public key"];
         return;
@@ -361,41 +348,16 @@ typedef NS_ENUM(NSInteger, ConnectedAccountsServer) {
         [self showError:@"Enter an account linking ID"];
         return;
     }
-    if (manual && manualSessionCode.length == 0) {
-        [self showError:@"Paste the session code your server created from this code challenge"];
-        return;
-    }
     [self showError:nil];
     [self.view endEditing:YES];
     [self applyMerchantFromFields];
-    [self.backend cancel];
 
-    NSString *serverName = [self.serverControl titleForSegmentAtIndex:self.serverControl.selectedSegmentIndex];
-    [self log:[NSString stringWithFormat:@"— %@ · %@ · %@%@", publicKey, accountLinkingId, serverName, useVCN ? @" · VCN" : @""]];
-    if (manual) {
-        [self startManualCheckoutWithAccountLinkingId:accountLinkingId useVCN:useVCN sessionCode:manualSessionCode];
+    [self log:[NSString stringWithFormat:@"— %@ · %@%@", publicKey, accountLinkingId, useVCN ? @" · VCN" : @""]];
+    if (sessionCode.length == 0) {
+        [self startCheckoutWithAccountLinkingId:accountLinkingId useVCN:useVCN sessionCode:nil];
         return;
     }
 
-    self.backend.mode = (MockMerchantBackendMode)self.serverControl.selectedSegmentIndex;
-    [AffirmPrepareAuth prepareAuthWithCompletion:^(AffirmPrepareAuthResult *result) {
-        if (result.status != AffirmPrepareAuthStatusPending) {
-            [self log:@"prepareAuth: unavailable, checking out without a session code"];
-            [self startCheckoutWithAccountLinkingId:accountLinkingId useVCN:useVCN sessionCode:nil];
-            return;
-        }
-        [self log:[@"prepareAuth: code challenge " stringByAppendingString:result.codeChallenge]];
-        [self.backend requestSessionCodeForAccountLinkingId:accountLinkingId
-                                              codeChallenge:result.codeChallenge
-                                                 completion:^(NSString *sessionCode, NSString *detail) {
-            [self log:[@"Merchant server: " stringByAppendingString:detail]];
-            [self startCheckoutWithAccountLinkingId:accountLinkingId useVCN:useVCN sessionCode:sessionCode];
-        }];
-    }];
-}
-
-- (void)startManualCheckoutWithAccountLinkingId:(NSString *)accountLinkingId useVCN:(BOOL)useVCN sessionCode:(NSString *)sessionCode
-{
     NSString *shownChallenge = self.codeChallengeLabel.text;
     [AffirmPrepareAuth prepareAuthWithCompletion:^(AffirmPrepareAuthResult *result) {
         if (result.codeChallenge == nil) {
@@ -404,7 +366,7 @@ typedef NS_ENUM(NSInteger, ConnectedAccountsServer) {
             [self log:[NSString stringWithFormat:@"prepareAuth: code challenge %@ is not the one shown, so Affirm will reject the session code. Get a new challenge.", result.codeChallenge]];
         }
         // Both are single use: the next checkout needs a new challenge and session code.
-        self.codeChallengeLabel.text = @"No code challenge yet";
+        self.codeChallengeLabel.text = ConnectedAccountsNoChallenge;
         self.sessionCodeField.text = nil;
         [self startCheckoutWithAccountLinkingId:accountLinkingId useVCN:useVCN sessionCode:sessionCode];
     }];

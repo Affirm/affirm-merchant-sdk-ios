@@ -367,6 +367,8 @@ Both the Objective-C (`Examples`) and Swift (`ExamplesSwift`) apps have two scre
 - **Native → HTML render demo** shows a promo from the native API, how it was rendered and why, and the promo response it was rendered from. You can use the real API response or a mocked one (HTML on, HTML off, switch missing, unsafe markup, HTML that fails), change the font and the text color, and turn on `useLegacyNativeRendering`.
 - **Promos in a table view** shows a promo with a different amount in each of 100 rows, and counts how often cells are created, reused and configured again while you scroll.
 
+The **Connected Accounts** screen runs a checkout with an account linking ID. Without a session code, the checkout is a standard one, which is how a new customer links their account. For a returning customer, tap **Get code challenge**, have your server exchange the challenge and the customer's refresh token for a session code, paste the session code, and start checkout within 60 seconds. The exchange needs your private key, so the example app does not do it. **Clear sessions & cookies** signs the customer out of Affirm between the two checkouts.
+
 Upgrade
 ==============
 

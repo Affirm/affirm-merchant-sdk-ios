@@ -44,9 +44,7 @@
 		EC0D3A0100EC0001EC000001 /* ExpressCheckoutViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = EC0D3A0100EC0001EC000002 /* ExpressCheckoutViewController.m */; };
 		EC0D3A0100EC0001EC000004 /* ExpressCheckoutViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC0D3A0100EC0001EC000005 /* ExpressCheckoutViewController.swift */; };
 		F17A0C032C90000100A11F01 /* ConnectedAccountsViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = F17A0C022C90000100A11F01 /* ConnectedAccountsViewController.m */; };
-		F17A0C062C90000100A11F01 /* MockMerchantBackend.m in Sources */ = {isa = PBXBuildFile; fileRef = F17A0C052C90000100A11F01 /* MockMerchantBackend.m */; };
 		F17A0C082C90000100A11F01 /* ConnectedAccountsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F17A0C072C90000100A11F01 /* ConnectedAccountsViewController.swift */; };
-		F17A0C0A2C90000100A11F01 /* MockMerchantBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = F17A0C092C90000100A11F01 /* MockMerchantBackend.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -113,10 +111,7 @@
 		ECB413B6092266C7488CA61A /* PromoFlagSimulator.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PromoFlagSimulator.swift; sourceTree = "<group>"; };
 		F17A0C012C90000100A11F01 /* ConnectedAccountsViewController.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = ConnectedAccountsViewController.h; sourceTree = "<group>"; };
 		F17A0C022C90000100A11F01 /* ConnectedAccountsViewController.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = ConnectedAccountsViewController.m; sourceTree = "<group>"; };
-		F17A0C042C90000100A11F01 /* MockMerchantBackend.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = MockMerchantBackend.h; sourceTree = "<group>"; };
-		F17A0C052C90000100A11F01 /* MockMerchantBackend.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = MockMerchantBackend.m; sourceTree = "<group>"; };
 		F17A0C072C90000100A11F01 /* ConnectedAccountsViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ConnectedAccountsViewController.swift; sourceTree = "<group>"; };
-		F17A0C092C90000100A11F01 /* MockMerchantBackend.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MockMerchantBackend.swift; sourceTree = "<group>"; };
 		F536C81EEF46B100314D43A8 /* PromoTableViewController.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = PromoTableViewController.m; sourceTree = "<group>"; };
 		FE33D4310D7CEBE4F3547984 /* Pods_Examples.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Examples.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -195,8 +190,6 @@
 				EC0D3A0100EC0001EC000002 /* ExpressCheckoutViewController.m */,
 				F17A0C012C90000100A11F01 /* ConnectedAccountsViewController.h */,
 				F17A0C022C90000100A11F01 /* ConnectedAccountsViewController.m */,
-				F17A0C042C90000100A11F01 /* MockMerchantBackend.h */,
-				F17A0C052C90000100A11F01 /* MockMerchantBackend.m */,
 				CC0A3A0100CC0001CC000003 /* CheckoutCameraViewController.h */,
 				CC0A3A0100CC0001CC000002 /* CheckoutCameraViewController.m */,
 				CC0A3A0100CC0001CC000006 /* media_test_page.html */,
@@ -242,7 +235,6 @@
 				0983BAE6733ED83DA7961580 /* RenderMigrationViewController.swift */,
 				EC0D3A0100EC0001EC000005 /* ExpressCheckoutViewController.swift */,
 				F17A0C072C90000100A11F01 /* ConnectedAccountsViewController.swift */,
-				F17A0C092C90000100A11F01 /* MockMerchantBackend.swift */,
 				CC0A3A0100CC0001CC000005 /* CheckoutCameraViewController.swift */,
 				9588E85A9E42E6BAA6E6713C /* PromoTableViewController.swift */,
 			);
@@ -503,7 +495,6 @@
 				5486FDC770E96A56F67DF51C /* RenderMigrationViewController.m in Sources */,
 				EC0D3A0100EC0001EC000001 /* ExpressCheckoutViewController.m in Sources */,
 				F17A0C032C90000100A11F01 /* ConnectedAccountsViewController.m in Sources */,
-				F17A0C062C90000100A11F01 /* MockMerchantBackend.m in Sources */,
 				CC0A3A0100CC0001CC000001 /* CheckoutCameraViewController.m in Sources */,
 				0532758FB487E321A6F1B0BD /* PromoTableViewController.m in Sources */,
 			);
@@ -530,7 +521,6 @@
 				147BC66E9317C43C504F5012 /* RenderMigrationViewController.swift in Sources */,
 				EC0D3A0100EC0001EC000004 /* ExpressCheckoutViewController.swift in Sources */,
 				F17A0C082C90000100A11F01 /* ConnectedAccountsViewController.swift in Sources */,
-				F17A0C0A2C90000100A11F01 /* MockMerchantBackend.swift in Sources */,
 				CC0A3A0100CC0001CC000004 /* CheckoutCameraViewController.swift in Sources */,
 				29F9548912B7BADCC2485549 /* PromoTableViewController.swift in Sources */,
 			);
