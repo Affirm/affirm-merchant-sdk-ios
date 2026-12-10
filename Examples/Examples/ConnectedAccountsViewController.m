@@ -165,8 +165,8 @@ typedef NS_ENUM(NSInteger, ConnectedAccountsServer) {
     [self.stackView addArrangedSubview:[self buttonWithTitle:@"VCN checkout" action:@selector(vcnCheckout)]];
 
     [self addHeader:@"Sign out"
-               note:@"Removes USER_ARI_SIGNED_COOKIE and session so the next checkout is signed out. Use this between the first and second checkout in the Connected Accounts testing guide."
-                 to:self.stackView];
+               note:@"Removes USER_ARI_SIGNED_COOKIE, session, and PARTITIONED_USER_SESSION so the next checkout is signed out. Use this between the first and second checkout in the Connected Accounts testing guide."
+               to:self.stackView];
     [self.stackView addArrangedSubview:[self buttonWithTitle:@"Clear sessions & cookies" action:@selector(clearAffirmCookies)]];
 
     [self addHeader:@"Steps" note:@"In-app log of each step. Also printed to the Xcode console as [Connected Accounts]." to:self.stackView];
@@ -269,11 +269,11 @@ typedef NS_ENUM(NSInteger, ConnectedAccountsServer) {
 
 - (void)clearAffirmCookies
 {
-    // Testing guide: remove USER_ARI_SIGNED_COOKIE and session so the user is not signed in.
-    NSSet<NSString *> *names = [NSSet setWithObjects:@"USER_ARI_SIGNED_COOKIE", @"session", nil];
+    // Testing guide: remove USER_ARI_SIGNED_COOKIE, session, and PARTITIONED_USER_SESSION so the user is not signed in.
+    NSSet<NSString *> *names = [NSSet setWithObjects:@"USER_ARI_SIGNED_COOKIE", @"session", @"PARTITIONED_USER_SESSION", nil];
     NSMutableArray<NSString *> *removed = [NSMutableArray array];
 
-    [self log:@"Clearing cookies USER_ARI_SIGNED_COOKIE and session…"];
+    [self log:@"Clearing cookies USER_ARI_SIGNED_COOKIE, session, and PARTITIONED_USER_SESSION…"];
     for (NSHTTPCookie *cookie in NSHTTPCookieStorage.sharedHTTPCookieStorage.cookies) {
         if ([names containsObject:cookie.name]) {
             NSString *line = [self describeCookie:cookie];
@@ -303,7 +303,7 @@ typedef NS_ENUM(NSInteger, ConnectedAccountsServer) {
         dispatch_group_notify(group, dispatch_get_main_queue(), ^{
             NSString *summary = removed.count > 0
                 ? [removed componentsJoinedByString:@"\n"]
-                : @"No USER_ARI_SIGNED_COOKIE or session cookies were present.";
+                : @"No USER_ARI_SIGNED_COOKIE, session, or PARTITIONED_USER_SESSION cookies were present.";
             [self log:removed.count > 0
                  ? [NSString stringWithFormat:@"Finished clearing cookies (%lu deleted)", (unsigned long)removed.count]
                  : @"Finished clearing cookies (none found)"];

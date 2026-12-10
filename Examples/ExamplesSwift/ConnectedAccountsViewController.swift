@@ -154,7 +154,7 @@ final class ConnectedAccountsViewController: UIViewController {
         stackView.addArrangedSubview(button("VCN checkout", action: #selector(startVCNCheckoutTapped)))
 
         addHeader("Sign out",
-                  note: "Removes USER_ARI_SIGNED_COOKIE and session so the next checkout is signed out. Use this between the first and second checkout in the Connected Accounts testing guide.",
+                  note: "Removes USER_ARI_SIGNED_COOKIE, session, and PARTITIONED_USER_SESSION so the next checkout is signed out. Use this between the first and second checkout in the Connected Accounts testing guide.",
                   to: stackView)
         stackView.addArrangedSubview(button("Clear sessions & cookies", action: #selector(clearAffirmCookies)))
 
@@ -247,11 +247,11 @@ final class ConnectedAccountsViewController: UIViewController {
     }
 
     @objc private func clearAffirmCookies() {
-        // Testing guide: remove USER_ARI_SIGNED_COOKIE and session so the user is not signed in.
-        let names: Set = ["USER_ARI_SIGNED_COOKIE", "session"]
+        // Testing guide: remove USER_ARI_SIGNED_COOKIE, session, and PARTITIONED_USER_SESSION so the user is not signed in.
+        let names: Set = ["USER_ARI_SIGNED_COOKIE", "session", "PARTITIONED_USER_SESSION"]
         var removed: [String] = []
 
-        log("Clearing cookies USER_ARI_SIGNED_COOKIE and session…")
+        log("Clearing cookies USER_ARI_SIGNED_COOKIE, session, and PARTITIONED_USER_SESSION…")
         for cookie in HTTPCookieStorage.shared.cookies ?? [] where names.contains(cookie.name) {
             let line = "NSHTTPCookieStorage: \(describe(cookie))"
             HTTPCookieStorage.shared.deleteCookie(cookie)
@@ -275,7 +275,7 @@ final class ConnectedAccountsViewController: UIViewController {
             }
             group.notify(queue: .main) {
                 let summary = removed.isEmpty
-                    ? "No USER_ARI_SIGNED_COOKIE or session cookies were present."
+                    ? "No USER_ARI_SIGNED_COOKIE, session, or PARTITIONED_USER_SESSION cookies were present."
                     : removed.joined(separator: "\n")
                 self.log(removed.isEmpty
                          ? "Finished clearing cookies (none found)"
