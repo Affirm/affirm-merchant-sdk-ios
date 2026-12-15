@@ -10,9 +10,9 @@
 NS_ASSUME_NONNULL_BEGIN
 
 /**
- Connected Accounts: prepareAuth, the merchant server's session code exchange, then a checkout with the
- session code. The mock server's session codes are rejected by Affirm, so those checkouts still ask the
- customer to sign in; Manual takes a real session code instead.
+ Connected Accounts: a checkout with an account linking ID links a new customer; prepareAuth's code
+ challenge plus a session code that the merchant server got for it accelerates a returning customer.
+ The exchange needs the merchant's private key, so it stays on the server and the session code is pasted in.
  */
 @interface ConnectedAccountsViewController : UIViewController
 

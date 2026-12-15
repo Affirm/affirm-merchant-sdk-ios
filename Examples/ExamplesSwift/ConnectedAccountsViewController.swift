@@ -6,29 +6,16 @@
 //
 
 import UIKit
+import WebKit
 import AffirmSDK
 
-/// Connected Accounts: prepareAuth, the merchant server's session code exchange, then a checkout with the
-/// session code. The mock server's session codes are rejected by Affirm, so those checkouts still ask the
-/// customer to sign in; Manual takes a real session code instead.
+/// Connected Accounts: a checkout with an account linking ID links a new customer; prepareAuth's code
+/// challenge plus a session code that the merchant server got for it accelerates a returning customer.
+/// The exchange needs the merchant's private key, so it stays on the server and the session code is pasted in.
 final class ConnectedAccountsViewController: UIViewController {
-
-    private enum Server: Int, CaseIterable {
-        case linked, notLinked, tokenRejected, manual
-
-        var title: String {
-            switch self {
-            case .linked: return "Linked"
-            case .notLinked: return "Not linked"
-            case .tokenRejected: return "Token rejected"
-            case .manual: return "Manual"
-            }
-        }
-    }
 
     private static let noChallenge = "No code challenge yet"
 
-    private let backend = MockMerchantBackend()
     private let originalPublicKey = AffirmConfiguration.shared.publicKey
     private let originalEnvironment = AffirmConfiguration.shared.environment
     private let originalLocale = AffirmConfiguration.shared.locale
@@ -36,11 +23,10 @@ final class ConnectedAccountsViewController: UIViewController {
     private let originalCurrency = AffirmConfiguration.shared.currency
     private let originalMerchantName = AffirmConfiguration.shared.merchantName
 
+    private let scrollView = UIScrollView()
     private let stackView = UIStackView()
     private var publicKeyField: UITextField!
     private var accountLinkingIdField: UITextField!
-    private let serverControl = UISegmentedControl(items: Server.allCases.map(\.title))
-    private let manualSection = UIStackView()
     private var codeChallengeLabel: UILabel!
     private var sessionCodeField: UITextField!
     private var errorLabel: UILabel!
@@ -50,10 +36,6 @@ final class ConnectedAccountsViewController: UIViewController {
         formatter.dateFormat = "HH:mm:ss"
         return formatter
     }()
-
-    private var server: Server {
-        Server(rawValue: serverControl.selectedSegmentIndex) ?? .linked
-    }
 
     init() {
         super.init(nibName: nil, bundle: nil)
@@ -69,13 +51,11 @@ final class ConnectedAccountsViewController: UIViewController {
         view.backgroundColor = .systemBackground
         navigationItem.rightBarButtonItem = UIBarButtonItem(barButtonSystemItem: .done, target: self, action: #selector(close))
         buildLayout()
-        updateManualSection()
     }
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         if isBeingDismissed || navigationController?.isBeingDismissed == true {
-            backend.cancel()
             // Leave the rest of the example app with its configured merchant.
             AffirmConfiguration.shared.configure(publicKey: originalPublicKey, environment: originalEnvironment, locale: originalLocale,
                                                  countryCode: originalCountryCode, currency: originalCurrency, merchantName: originalMerchantName)
@@ -89,7 +69,6 @@ final class ConnectedAccountsViewController: UIViewController {
     // MARK: - Layout
 
     private func buildLayout() {
-        let scrollView = UIScrollView()
         scrollView.translatesAutoresizingMaskIntoConstraints = false
         scrollView.keyboardDismissMode = .onDrag
         view.addSubview(scrollView)
@@ -117,33 +96,22 @@ final class ConnectedAccountsViewController: UIViewController {
         publicKeyField = addTextField(placeholder: "Merchant public key", identifier: "ca-public-key", to: stackView)
         publicKeyField.text = originalPublicKey
         accountLinkingIdField = addTextField(placeholder: "Account linking ID (your stable customer ID)", identifier: "ca-account-linking-id", to: stackView)
-        accountLinkingIdField.text = "demo_customer_1"
+        accountLinkingIdField.text = "test-account-linking-id"
 
-        addHeader("Merchant server",
-                  note: "The mock server returns fake session codes that Affirm rejects, so checkout still asks the customer to sign in. To test acceleration, choose Manual and paste a real session code.",
+        addHeader("Session code",
+                  note: "Get a code challenge and have your server exchange it, with the customer's refresh token, for a session code (POST /api/pba/v1/oauth/token, then POST /api/pba/v1/oauth/session). Paste the code and start checkout within 60 seconds. The session code only works with this challenge, and only once. Leave it empty for a standard checkout, which is also what links a new customer.",
                   to: stackView)
-        serverControl.selectedSegmentIndex = Server.linked.rawValue
-        serverControl.apportionsSegmentWidthsByContent = true
-        serverControl.addTarget(self, action: #selector(updateManualSection), for: .valueChanged)
-        stackView.addArrangedSubview(serverControl)
-
-        manualSection.axis = .vertical
-        manualSection.spacing = 8
-        addHeader("Manual",
-                  note: "Get a code challenge and have your server exchange it for a session code (POST /api/pba/v1/oauth/session). Paste the code and start checkout within 60 seconds. The session code only works with this challenge, and only once.",
-                  to: manualSection)
         codeChallengeLabel = label(Self.noChallenge, style: .footnote)
         codeChallengeLabel.font = .monospacedSystemFont(ofSize: 12, weight: .regular)
         codeChallengeLabel.accessibilityIdentifier = "ca-code-challenge"
-        manualSection.addArrangedSubview(codeChallengeLabel)
+        stackView.addArrangedSubview(codeChallengeLabel)
         let challengeButtons = UIStackView(arrangedSubviews: [
             button("Get code challenge", action: #selector(showCodeChallenge)),
             button("Copy", action: #selector(copyCodeChallenge)),
         ])
         challengeButtons.distribution = .fillEqually
-        manualSection.addArrangedSubview(challengeButtons)
-        sessionCodeField = addTextField(placeholder: "Session code", identifier: "ca-session-code", to: manualSection)
-        stackView.addArrangedSubview(manualSection)
+        stackView.addArrangedSubview(challengeButtons)
+        sessionCodeField = addTextField(placeholder: "Session code (optional)", identifier: "ca-session-code", to: stackView)
 
         errorLabel = label("", style: .footnote)
         errorLabel.textColor = .systemRed
@@ -152,11 +120,17 @@ final class ConnectedAccountsViewController: UIViewController {
         stackView.addArrangedSubview(button("Checkout", action: #selector(startCheckoutTapped)))
         stackView.addArrangedSubview(button("VCN checkout", action: #selector(startVCNCheckoutTapped)))
 
-        addHeader("Steps", note: "What the demo and the merchant server did, newest last.", to: stackView)
+        addHeader("Sign out",
+                  note: "Removes USER_ARI_SIGNED_COOKIE, session, and PARTITIONED_USER_SESSION so the next checkout is signed out. Use this between linking a customer and the accelerated checkout.",
+                  to: stackView)
+        stackView.addArrangedSubview(button("Clear sessions & cookies", action: #selector(clearAffirmCookies)))
+
+        addHeader("Steps", note: "In-app log of each step. Also printed to the Xcode console as [Connected Accounts].", to: stackView)
         stackView.addArrangedSubview(button("Copy log", action: #selector(copyLog)))
-        logLabel = label("", style: .caption1)
+        logLabel = label("(empty)", style: .caption1)
         logLabel.font = .monospacedSystemFont(ofSize: 11, weight: .regular)
-        logLabel.textColor = .secondaryLabel
+        logLabel.textColor = .label
+        logLabel.backgroundColor = .secondarySystemBackground
         logLabel.accessibilityIdentifier = "ca-log"
         stackView.addArrangedSubview(logLabel)
     }
@@ -198,19 +172,31 @@ final class ConnectedAccountsViewController: UIViewController {
         return button
     }
 
-    @objc private func updateManualSection() {
-        manualSection.isHidden = server != .manual
-    }
-
     // MARK: - Log
 
     private func log(_ message: String) {
         let line = "\(timeFormatter.string(from: Date()))  \(message)"
-        logLabel.text = logLabel.text?.isEmpty == false ? logLabel.text! + "\n" + line : line
+        print("[Connected Accounts] \(message)")
+        if logLabel.text == nil || logLabel.text?.isEmpty == true || logLabel.text == "(empty)" {
+            logLabel.text = line
+        } else {
+            logLabel.text! += "\n" + line
+        }
+        view.layoutIfNeeded()
+        let rect = logLabel.convert(logLabel.bounds, to: scrollView).insetBy(dx: 0, dy: -20)
+        scrollView.scrollRectToVisible(rect, animated: true)
     }
 
-    @objc private func copyLog() {
+    @objc private func copyLog(_ sender: UIButton) {
         UIPasteboard.general.string = logLabel.text
+        flash("Copied", on: sender, restoring: "Copy log")
+    }
+
+    private func flash(_ title: String, on button: UIButton, restoring originalTitle: String) {
+        button.setTitle(title, for: .normal)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak button] in
+            button?.setTitle(originalTitle, for: .normal)
+        }
     }
 
     // MARK: - Actions
@@ -223,8 +209,60 @@ final class ConnectedAccountsViewController: UIViewController {
         }
     }
 
-    @objc private func copyCodeChallenge() {
-        UIPasteboard.general.string = codeChallengeLabel.text
+    @objc private func copyCodeChallenge(_ sender: UIButton) {
+        guard let challenge = codeChallengeLabel.text, challenge != Self.noChallenge else {
+            log("Nothing to copy: get a code challenge first")
+            flash("No challenge", on: sender, restoring: "Copy")
+            return
+        }
+        UIPasteboard.general.string = challenge
+        log("Copied the code challenge")
+        flash("Copied", on: sender, restoring: "Copy")
+    }
+
+    private func describe(_ cookie: HTTPCookie) -> String {
+        "\(cookie.name) domain=\(cookie.domain) path=\(cookie.path)"
+    }
+
+    @objc private func clearAffirmCookies() {
+        // Affirm keeps the customer signed in with these cookies.
+        let names: Set = ["USER_ARI_SIGNED_COOKIE", "session", "PARTITIONED_USER_SESSION"]
+        var removed: [String] = []
+
+        log("Clearing cookies USER_ARI_SIGNED_COOKIE, session, and PARTITIONED_USER_SESSION…")
+        for cookie in HTTPCookieStorage.shared.cookies ?? [] where names.contains(cookie.name) {
+            let line = "NSHTTPCookieStorage: \(describe(cookie))"
+            HTTPCookieStorage.shared.deleteCookie(cookie)
+            removed.append(line)
+            log("Deleted \(line)")
+        }
+
+        let store = WKWebsiteDataStore.default().httpCookieStore
+        store.getAllCookies { cookies in
+            let group = DispatchGroup()
+            for cookie in cookies where names.contains(cookie.name) {
+                let line = "WKHTTPCookieStore: \(self.describe(cookie))"
+                group.enter()
+                store.delete(cookie) {
+                    DispatchQueue.main.async {
+                        removed.append(line)
+                        self.log("Deleted \(line)")
+                        group.leave()
+                    }
+                }
+            }
+            group.notify(queue: .main) {
+                let summary = removed.isEmpty
+                    ? "No USER_ARI_SIGNED_COOKIE, session, or PARTITIONED_USER_SESSION cookies were present."
+                    : removed.joined(separator: "\n")
+                self.log(removed.isEmpty
+                         ? "Finished clearing cookies (none found)"
+                         : "Finished clearing cookies (\(removed.count) deleted)")
+                let alert = UIAlertController(title: "Cookies cleared", message: summary, preferredStyle: .alert)
+                alert.addAction(UIAlertAction(title: "OK", style: .default))
+                self.present(alert, animated: true)
+            }
+        }
     }
 
     @objc private func startCheckoutTapped() {
@@ -252,7 +290,7 @@ final class ConnectedAccountsViewController: UIViewController {
     private func start(useVCN: Bool) {
         let publicKey = trimmedText(of: publicKeyField)
         let accountLinkingId = trimmedText(of: accountLinkingIdField)
-        let manualSessionCode = trimmedText(of: sessionCodeField)
+        let sessionCode = trimmedText(of: sessionCodeField)
         if publicKey.isEmpty {
             showError("Enter a public key")
             return
@@ -261,43 +299,16 @@ final class ConnectedAccountsViewController: UIViewController {
             showError("Enter an account linking ID")
             return
         }
-        if server == .manual && manualSessionCode.isEmpty {
-            showError("Paste the session code your server created from this code challenge")
-            return
-        }
         showError(nil)
         view.endEditing(true)
         applyMerchantFromFields()
-        backend.cancel()
 
-        log("— \(publicKey) · \(accountLinkingId) · \(server.title)\(useVCN ? " · VCN" : "")")
-        switch server {
-        case .manual:
-            startManualCheckout(accountLinkingId: accountLinkingId, useVCN: useVCN, sessionCode: manualSessionCode)
+        log("— \(publicKey) · \(accountLinkingId)\(useVCN ? " · VCN" : "")")
+        if sessionCode.isEmpty {
+            startCheckout(accountLinkingId: accountLinkingId, useVCN: useVCN, sessionCode: nil)
             return
-        case .linked:
-            backend.mode = .linked
-        case .notLinked:
-            backend.mode = .notLinked
-        case .tokenRejected:
-            backend.mode = .tokenRejected
         }
 
-        AffirmPrepareAuth.prepareAuth { result in
-            guard result.status == .pending, let codeChallenge = result.codeChallenge else {
-                self.log("prepareAuth: unavailable, checking out without a session code")
-                self.startCheckout(accountLinkingId: accountLinkingId, useVCN: useVCN, sessionCode: nil)
-                return
-            }
-            self.log("prepareAuth: code challenge \(codeChallenge)")
-            self.backend.requestSessionCode(accountLinkingId: accountLinkingId, codeChallenge: codeChallenge) { sessionCode, detail in
-                self.log("Merchant server: \(detail)")
-                self.startCheckout(accountLinkingId: accountLinkingId, useVCN: useVCN, sessionCode: sessionCode)
-            }
-        }
-    }
-
-    private func startManualCheckout(accountLinkingId: String, useVCN: Bool, sessionCode: String) {
         let shownChallenge = codeChallengeLabel.text
         AffirmPrepareAuth.prepareAuth { result in
             if let codeChallenge = result.codeChallenge {
